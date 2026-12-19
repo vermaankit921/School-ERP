@@ -12,27 +12,27 @@ const QuickActions = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   const adminActions = [
-    { label: 'Add Student', icon: GraduationCap, color: 'bg-blue-500', link: '/admin/students' },
-    { label: 'Add Teacher', icon: UserCog, color: 'bg-emerald-500', link: '/admin/teachers' },
-    { label: 'Add Class', icon: School, color: 'bg-purple-500', link: '/admin/classes' },
-    { label: 'Post Notice', icon: FileText, color: 'bg-red-500', link: '/admin/notices' },
+    { label: 'Add Student', icon: GraduationCap, link: '/admin/students' },
+    { label: 'Add Teacher', icon: UserCog, link: '/admin/teachers' },
+    { label: 'Add Class', icon: School, link: '/admin/classes' },
+    { label: 'Post Notice', icon: FileText, link: '/admin/notices' },
   ];
 
   const teacherActions = [
-    { label: 'Mark Attendance', icon: ClipboardCheck, color: 'bg-emerald-500', link: '/teacher/attendance' },
-    { label: 'Upload Marks', icon: FileText, color: 'bg-blue-500', link: '/teacher/marks' },
-    { label: 'Add Assignment', icon: BookOpen, color: 'bg-purple-500', link: '/teacher/assignments' },
+    { label: 'Mark Attendance', icon: ClipboardCheck, link: '/teacher/attendance' },
+    { label: 'Upload Marks', icon: FileText, link: '/teacher/marks' },
+    { label: 'Add Assignment', icon: BookOpen, link: '/teacher/assignments' },
   ];
 
   const studentActions = [
-    { label: 'View Marks', icon: FileText, color: 'bg-blue-500', link: '/student/marks' },
-    { label: 'My Attendance', icon: ClipboardCheck, color: 'bg-emerald-500', link: '/student/attendance' },
-    { label: 'Pay Fees', icon: DollarSign, color: 'bg-orange-500', link: '/student/fees' },
+    { label: 'View Marks', icon: FileText, link: '/student/marks' },
+    { label: 'My Attendance', icon: ClipboardCheck, link: '/student/attendance' },
+    { label: 'Pay Fees', icon: DollarSign, link: '/student/fees' },
   ];
 
   const parentActions = [
-    { label: 'My Children', icon: Users, color: 'bg-orange-500', link: '/parent/children' },
-    { label: 'Pay Fees', icon: DollarSign, color: 'bg-purple-500', link: '/parent/fees' },
+    { label: 'My Children', icon: Users, link: '/parent/children' },
+    { label: 'Pay Fees', icon: DollarSign, link: '/parent/fees' },
   ];
 
   const getActions = () => {
@@ -46,36 +46,30 @@ const QuickActions = () => {
   const actions = getActions();
 
   return (
-    <div className="fixed bottom-6 right-6 z-30">
-      {/* Action Buttons */}
-      <div className={`flex flex-col gap-3 mb-3 transition-all duration-300 ${
-        isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'
+    <div className="fixed bottom-6 right-6 z-30 flex flex-col items-end gap-3">
+      <div className={`flex flex-col items-end gap-2 transition-all duration-200 ${
+        isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
       }`}>
-        {actions.map((action, i) => {
+        {actions.map((action) => {
           const Icon = action.icon;
           return (
             <button
-              key={i}
+              key={action.label}
               onClick={() => { navigate(action.link); setIsOpen(false); }}
-              className={`${action.color} text-white px-4 py-3 rounded-xl shadow-lg hover:scale-105 transition-all flex items-center gap-2.5 font-medium text-sm`}
-              style={{ 
-                animationDelay: `${i * 50}ms`,
-                transitionDelay: isOpen ? `${i * 50}ms` : '0ms'
-              }}
+              className="flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-zinc-200 text-sm font-medium shadow-xl hover:bg-zinc-800 hover:text-white transition-colors"
             >
-              <Icon className="w-4 h-4" strokeWidth={2.5} />
+              <Icon className="w-4 h-4 text-zinc-400" />
               <span className="whitespace-nowrap">{action.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Main FAB */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-primary-600 hover:bg-primary-700 text-white w-14 h-14 rounded-full shadow-xl hover:scale-110 transition-all flex items-center justify-center"
+        className="w-12 h-12 rounded-full bg-white text-zinc-900 shadow-xl hover:bg-zinc-100 transition-colors flex items-center justify-center"
       >
-        {isOpen ? <X className="w-6 h-6" /> : <Plus className="w-6 h-6" />}
+        {isOpen ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
       </button>
     </div>
   );

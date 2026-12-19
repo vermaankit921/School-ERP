@@ -1,61 +1,149 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 
-const MagneticGrid = ({ 
-  className = '', 
-  gridColor = 'rgba(255, 255, 255, 0.08)',
-  glowColor = 'rgba(139, 92, 246, 0.6)',
+const MagneticGrid = ({
+  className = '',
+  gridColor = 'rgba(255, 255, 255, 0.05)',
+  dotColor = 'rgba(255, 255, 255, 0.25)',
+  glowColor = 'rgba(129, 140, 248, 0.95)',
   cellSize = 25,
-  magneticRadius = 150,
-  magneticStrength = 15
+  magneticRadius = 170,
+  magneticStrength = 22,
+  dotSize = 1.2,        // normal dot radius
+  maxDotGrowth = 3.5,   // extra radius near cursor
+  stiffness = 0.09,     // higher = snappier
+  damping = 0.78,       // lower = more bounce (0.7 - 0.9)
 }) => {
   const containerRef = useRef(null);
-  const [mousePos, setMousePos] = useState({ x: -1000, y: -1000 });
-  const [dots, setDots] = useState([]);
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const canvasRef = useRef(null);
+  const mouse = useRef({ x: -9999, y: -9999 });
 
-  // Calculate grid dots on mount and resize
   useEffect(() => {
-    const updateDimensions = () => {
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        setDimensions({ width: rect.width, height: rect.height });
-        
-        // Generate grid dots
-        const newDots = [];
-        const cols = Math.ceil(rect.width / cellSize);
-        const rows = Math.ceil(rect.height / cellSize);
-        
-        for (let i = 0; i <= rows; i++) {
-          for (let j = 0; j <= cols; j++) {
-            newDots.push({
-              id: `${i}-${j}`,
-              x: j * cellSize,
-              y: i * cellSize,
-              originalX: j * cellSize,
-              originalY: i * cellSize,
-            });
-          }
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let dots = [];
+    let width = 0;
+    let height = 0;
+    let rafId;
+
+    const build = () => {
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      dots = [];
+      const cols = Math.ceil(width / cellSize);
+      const rows = Math.ceil(height / cellSize);
+      for (let i = 0; i <= rows; i++) {
+        for (let j = 0; j <= cols; j++) {
+          dots.push({
+            ox: j * cellSize,
+            oy: i * cellSize,
+            x: j * cellSize,
+            y: i * cellSize,
+            vx: 0,
+            vy: 0,
+            r: dotSize,
+            vr: 0,
+          });
         }
-        setDots(newDots);
       }
     };
 
-    updateDimensions();
-    window.addEventListener('resize', updateDimensions);
-    return () => window.removeEventListener('resize', updateDimensions);
-  }, [cellSize]);
+    const animate = () => {
+      ctx.clearRect(0, 0, width, height);
+      const { x: mx, y: my } = mouse.current;
+      const active = mx > -1000;
+
+      // Soft aurora glow following cursor
+      if (active) {
+        const g = ctx.createRadialGradient(mx, my, 0, mx, my, magneticRadius * 1.6);
+        g.addColorStop(0, glowColor);
+        g.addColorStop(1, 'transparent');
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      for (let k = 0; k < dots.length; k++) {
+        const d = dots[k];
+        const dx = mx - d.ox;
+        const dy = my - d.oy;
+        const dist = Math.hypot(dx, dy);
+
+        let f = 0;
+        let tx = d.ox;
+        let ty = d.oy;
+        if (dist < magneticRadius) {
+          const t = 1 - dist / magneticRadius;
+          f = t * t * (3 - 2 * t); // smoothstep
+          if (dist > 0.001) {
+            tx = d.ox + (dx / dist) * f * magneticStrength;
+            ty = d.oy + (dy / dist) * f * magneticStrength;
+          }
+        }
+        const tr = dotSize + f * maxDotGrowth;
+
+        // Spring physics -> overshoot + bounce
+        d.vx = (d.vx + (tx - d.x) * stiffness) * damping;
+        d.vy = (d.vy + (ty - d.y) * stiffness) * damping;
+        d.vr = (d.vr + (tr - d.r) * stiffness) * damping;
+        d.x += d.vx;
+        d.y += d.vy;
+        d.r = Math.max(0.3, d.r + d.vr);
+
+        // Base dot (always visible)
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = dotColor;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glow dot on top when near cursor
+        if (f > 0.02) {
+          ctx.globalAlpha = Math.min(1, f * 1.3);
+          ctx.fillStyle = glowColor;
+          if (f > 0.5) {
+            ctx.shadowColor = glowColor;
+            ctx.shadowBlur = d.r * 4;
+          }
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(animate);
+    };
+
+    build();
+    animate();
+
+    const ro = new ResizeObserver(build);
+    ro.observe(container);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, [cellSize, dotColor, glowColor, magneticRadius, magneticStrength, dotSize, maxDotGrowth, stiffness, damping]);
 
   const handleMouseMove = (e) => {
-    if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    mouse.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
 
   const handleMouseLeave = () => {
-    setMousePos({ x: -1000, y: -1000 });
+    mouse.current = { x: -9999, y: -9999 };
   };
 
   return (
@@ -65,8 +153,8 @@ const MagneticGrid = ({
       onMouseLeave={handleMouseLeave}
       className={`absolute inset-0 overflow-hidden pointer-events-auto ${className}`}
     >
-      {/* Static Grid Lines (background) */}
-      <div 
+      {/* Static grid lines */}
+      <div
         className="absolute inset-0"
         style={{
           backgroundImage: `
@@ -76,62 +164,8 @@ const MagneticGrid = ({
           backgroundSize: `${cellSize}px ${cellSize}px`,
         }}
       />
-
-      {/* Animated Dots with Magnetic Effect */}
-      <svg 
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        style={{ overflow: 'visible' }}
-      >
-        {dots.map((dot) => {
-          // Calculate distance from mouse
-          const dx = mousePos.x - dot.originalX;
-          const dy = mousePos.y - dot.originalY;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          
-          // Magnetic effect
-          let offsetX = 0;
-          let offsetY = 0;
-          let opacity = 0.3;
-          let size = 1;
-          
-          if (distance < magneticRadius) {
-            const force = (magneticRadius - distance) / magneticRadius;
-            offsetX = (dx / distance) * force * magneticStrength;
-            offsetY = (dy / distance) * force * magneticStrength;
-            opacity = 0.3 + force * 0.7;
-            size = 1 + force * 3;
-          }
-          
-          return (
-            <circle
-              key={dot.id}
-              cx={dot.originalX + offsetX}
-              cy={dot.originalY + offsetY}
-              r={size}
-              fill={distance < magneticRadius ? glowColor : gridColor}
-              style={{
-                opacity: opacity,
-                transition: 'r 0.2s ease-out, fill 0.3s ease-out',
-                filter: distance < magneticRadius / 2 ? `drop-shadow(0 0 ${size * 2}px ${glowColor})` : 'none',
-              }}
-            />
-          );
-        })}
-      </svg>
-
-      {/* Cursor Aurora Glow */}
-      <div
-        className="absolute pointer-events-none transition-opacity duration-300"
-        style={{
-          width: '300px',
-          height: '300px',
-          left: `${mousePos.x - 150}px`,
-          top: `${mousePos.y - 150}px`,
-          background: `radial-gradient(circle, ${glowColor} 0%, transparent 60%)`,
-          filter: 'blur(30px)',
-          opacity: mousePos.x < 0 ? 0 : 0.4,
-        }}
-      />
+      {/* Dots canvas */}
+      <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" />
     </div>
   );
 };

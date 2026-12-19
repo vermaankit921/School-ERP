@@ -36,7 +36,7 @@ const GlobalSearch = () => {
     return () => clearTimeout(debounce);
   }, [query]);
 
-  const handleResultClick = (type, id) => {
+  const handleResultClick = (type) => {
     setIsOpen(false);
     setQuery('');
     const routes = {
@@ -51,67 +51,86 @@ const GlobalSearch = () => {
   const totalResults = (results.students?.length || 0) + (results.teachers?.length || 0) + 
                        (results.parents?.length || 0) + (results.classes?.length || 0);
 
+  const ResultGroup = ({ title, items, type, icon: Icon }) => {
+    if (!items?.length) return null;
+    return (
+      <div className="mb-2">
+        <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 px-3 py-2 uppercase tracking-wider">{title}</p>
+        {items.map(item => (
+          <button key={item._id} onClick={() => handleResultClick(type)}
+            className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-zinc-100 dark:hover:bg-white/[0.04] rounded-lg text-left transition-colors">
+            <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.06] text-zinc-600 dark:text-zinc-400 flex items-center justify-center">
+              <Icon className="w-4 h-4" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm text-zinc-800 dark:text-zinc-200 truncate font-medium">{item.user?.name || item.name}</p>
+              <p className="text-xs text-zinc-500 truncate">{item.enrollmentNumber || item.email || ''}</p>
+            </div>
+          </button>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <>
-      <button onClick={() => { setIsOpen(true); setTimeout(() => inputRef.current?.focus(), 100); }}
-        className="flex items-center gap-2 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm text-slate-600 dark:text-slate-400 transition-colors">
-        <Search className="w-4 h-4" />
+      <button 
+        onClick={() => { setIsOpen(true); setTimeout(() => inputRef.current?.focus(), 100); }}
+        className="flex items-center gap-2 px-3 py-1.5 bg-zinc-100 dark:bg-white/[0.03] hover:bg-zinc-200 dark:hover:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.08] rounded-lg text-sm text-zinc-600 dark:text-zinc-400 transition-colors"
+      >
+        <Search className="w-3.5 h-3.5" />
         <span className="hidden md:inline">Search...</span>
-        <kbd className="hidden md:inline ml-1 text-xs bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 font-mono">⌘K</kbd>
+        <kbd className="hidden md:inline ml-1 text-[10px] bg-white dark:bg-white/[0.04] px-1.5 py-0.5 rounded border border-zinc-300 dark:border-white/[0.08] font-mono text-zinc-500">⌘K</kbd>
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-start justify-center z-50 p-4 pt-20"
-          onClick={() => setIsOpen(false)}>
-          <div className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl animate-scale-in"
-            onClick={(e) => e.stopPropagation()}>
-            <div className="p-4 border-b border-slate-200 dark:border-slate-700">
+        <div 
+          className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm flex items-start justify-center z-50 p-4 pt-24"
+          onClick={() => setIsOpen(false)}
+        >
+          <div 
+            className="bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-white/[0.1] rounded-2xl w-full max-w-xl max-h-[70vh] flex flex-col shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-3 border-b border-zinc-200 dark:border-white/[0.06]">
               <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <input ref={inputRef} type="text" value={query}
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 dark:text-zinc-500" />
+                <input 
+                  ref={inputRef} 
+                  type="text" 
+                  value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search students, teachers, parents..."
-                  className="w-full pl-12 pr-12 py-3 text-base bg-transparent focus:outline-none text-slate-900 dark:text-white"
-                  autoFocus />
-                <button onClick={() => setIsOpen(false)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded">
-                  <X className="w-4 h-4 text-slate-400" />
+                  className="w-full pl-10 pr-10 py-2.5 text-sm bg-transparent focus:outline-none text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-600"
+                  autoFocus 
+                />
+                <button 
+                  onClick={() => setIsOpen(false)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-zinc-100 dark:hover:bg-white/[0.05] rounded text-zinc-500"
+                >
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto p-2">
               {query.length < 2 ? (
-                <div className="p-12 text-center">
-                  <Search className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                  <p className="text-sm text-slate-500">Type to search</p>
+                <div className="py-12 text-center">
+                  <p className="text-sm text-zinc-500">Type at least 2 characters</p>
                 </div>
               ) : loading ? (
-                <div className="p-12 text-center text-sm text-slate-500">Searching...</div>
+                <div className="py-12 text-center text-sm text-zinc-500">Searching...</div>
               ) : totalResults === 0 ? (
-                <div className="p-12 text-center">
-                  <p className="text-sm text-slate-500">No results for "{query}"</p>
+                <div className="py-12 text-center">
+                  <p className="text-sm text-zinc-500">No results for “{query}”</p>
                 </div>
               ) : (
-                <div className="p-2">
-                  {results.students?.length > 0 && (
-                    <div className="mb-2">
-                      <p className="text-xs font-semibold text-slate-500 px-3 py-2">STUDENTS</p>
-                      {results.students.map(s => (
-                        <button key={s._id} onClick={() => handleResultClick('student', s._id)}
-                          className="w-full flex items-center gap-3 p-3 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-left">
-                          <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
-                            <GraduationCap className="w-5 h-5" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-sm truncate">{s.user?.name}</p>
-                            <p className="text-xs text-slate-500">{s.enrollmentNumber}</p>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <>
+                  <ResultGroup title="Students" items={results.students} type="student" icon={GraduationCap} />
+                  <ResultGroup title="Teachers" items={results.teachers} type="teacher" icon={UserCog} />
+                  <ResultGroup title="Parents" items={results.parents} type="parent" icon={Users} />
+                  <ResultGroup title="Classes" items={results.classes} type="class" icon={School} />
+                </>
               )}
             </div>
           </div>
