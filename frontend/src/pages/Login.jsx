@@ -1,3 +1,4 @@
+// frontend/src/pages/Login.jsx
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -5,25 +6,24 @@ import API from '../api/axios';
 import toast from 'react-hot-toast';
 import { 
   School, Mail, Lock, Eye, EyeOff, ArrowRight, 
-  Shield, Users, BookOpen, UserCircle, CheckCircle2,
+  Users, BookOpen, UserCircle, CheckCircle2,
   Quote
 } from 'lucide-react';
 import SpotlightEffect from '../components/effects/SpotlightEffect';
 import MagneticGrid from '../components/effects/MagneticGrid';
 
 const Login = () => {
-  const [selectedRole, setSelectedRole] = useState('admin');
+  const [selectedRole, setSelectedRole] = useState('student');
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  // Cleaned up roles without tacky rainbow gradients
+  // ONLY 3 Public Roles (Admin is completely isolated)
   const roles = [
-    { id: 'admin', label: 'Admin', icon: Shield },
-    { id: 'teacher', label: 'Teacher', icon: BookOpen },
     { id: 'student', label: 'Student', icon: Users },
+    { id: 'teacher', label: 'Teacher', icon: BookOpen },
     { id: 'parent', label: 'Parent', icon: UserCircle },
   ];
 
@@ -43,8 +43,6 @@ const Login = () => {
       toast.success(`Welcome back, ${user.name}!`);
 
       const dashboards = {
-        superadmin: '/admin/dashboard',
-        admin: '/admin/dashboard',
         teacher: '/teacher/dashboard',
         student: '/student/dashboard',
         parent: '/parent/dashboard',
@@ -71,18 +69,17 @@ const Login = () => {
       {/* Left Panel - Branding */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#09090b] border-r border-white/[0.05]">
         
-        {/* Retained Magnetic Grid - Made subtle & professional */}
-        {/* Left panel */}
-<MagneticGrid
-  gridColor="rgba(255, 255, 255, 0.03)"
-  dotColor="rgba(255, 255, 255, 0.18)"
-  glowColor="rgba(129, 140, 248, 0.95)"
-  cellSize={40}
-  magneticRadius={180}
-  magneticStrength={24}
-  dotSize={1}
-  maxDotGrowth={1.2}
-/>
+        {/* Retained Magnetic Grid */}
+        <MagneticGrid
+          gridColor="rgba(255, 255, 255, 0.03)"
+          dotColor="rgba(255, 255, 255, 0.18)"
+          glowColor="rgba(129, 140, 248, 0.95)"
+          cellSize={40}
+          magneticRadius={180}
+          magneticStrength={24}
+          dotSize={1}
+          maxDotGrowth={1.2}
+        />
 
         {/* Minimal Background Blur */}
         <div className="absolute top-[-20%] left-[-10%] w-[70%] h-[70%] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
@@ -97,13 +94,13 @@ const Login = () => {
             <span className="text-lg font-medium tracking-tight">SchoolERP</span>
           </div>
 
-          {/* Clean Typography - No fake buzzwords */}
+          {/* Clean Typography */}
           <div className="max-w-md pointer-events-auto mt-12">
             <h1 className="text-4xl lg:text-5xl font-medium text-white tracking-tight leading-[1.1] mb-6">
               The operating system for modern schools.
             </h1>
             <p className="text-lg text-zinc-400 leading-relaxed">
-              Connect administrators, teachers, students, and parents in one unified, secure platform.
+              Connect teachers, students, and parents in one unified, secure platform.
             </p>
             
             <div className="mt-8 flex items-center gap-3">
@@ -121,7 +118,7 @@ const Login = () => {
             </div>
           </div>
 
-          {/* Retained SpotlightEffect for Testimonial - Clean styling */}
+          {/* SpotlightEffect for Testimonial */}
           <SpotlightEffect 
             className="mt-12 bg-white/[0.02] backdrop-blur-md rounded-2xl p-6 border border-white/[0.05] pointer-events-auto w-full max-w-md"
             spotlightColor="rgba(79, 70, 229, 0.1)"
@@ -148,20 +145,19 @@ const Login = () => {
       {/* Right Panel - Login Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 relative overflow-hidden bg-[#09090b]">
         
-        {/* Subtle grid on right side too */}
-        {/* Right panel */}
-<MagneticGrid
-  gridColor="rgba(255, 255, 255, 0.02)"
-  dotColor="rgba(255, 255, 255, 0.12)"
-  glowColor="rgba(129, 140, 248, 0.8)"
-  cellSize={40}
-  magneticRadius={150}
-  magneticStrength={20}
-  dotSize={1}
-  maxDotGrowth={1.2}
-/>
+        {/* Subtle grid on right side */}
+        <MagneticGrid
+          gridColor="rgba(255, 255, 255, 0.02)"
+          dotColor="rgba(255, 255, 255, 0.12)"
+          glowColor="rgba(129, 140, 248, 0.8)"
+          cellSize={40}
+          magneticRadius={150}
+          magneticStrength={20}
+          dotSize={1}
+          maxDotGrowth={1.2}
+        />
 
-        {/* Spotlight wrapped around the main form - Solid base so inputs are readable */}
+        {/* Spotlight wrapped around the main form */}
         <SpotlightEffect 
           className="w-full max-w-[420px] relative z-10 bg-[#09090b]/80 backdrop-blur-xl p-8 rounded-3xl border border-white/[0.08]"
           spotlightColor="rgba(255, 255, 255, 0.05)"
@@ -185,8 +181,8 @@ const Login = () => {
             </p>
           </div>
 
-          {/* Clean Role Selector - Grid layout but elegant */}
-          <div className="grid grid-cols-2 gap-2 mb-8">
+          {/* Clean Role Selector - 3 columns for Student, Teacher, Parent */}
+          <div className="grid grid-cols-3 gap-2 mb-8">
             {roles.map((role) => {
               const Icon = role.icon;
               const isSelected = selectedRole === role.id;
@@ -198,7 +194,7 @@ const Login = () => {
                     setSelectedRole(role.id);
                     setFormData({ email: '', password: '' });
                   }}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-medium transition-all duration-200 border ${
+                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-sm font-medium transition-all duration-200 border ${
                     isSelected
                       ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300'
                       : 'bg-transparent border-white/[0.08] text-zinc-400 hover:bg-white/[0.02] hover:text-zinc-300'

@@ -12,6 +12,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import AdmissionForm from './pages/AdmissionForm';
 import CheckAdmissionStatus from './pages/CheckAdmissionStatus';
+import AdminLogin from './pages/AdminLogin'; // <-- Add this
 
 // Common Pages
 import Profile from './pages/Profile';
@@ -127,6 +128,8 @@ function App() {
             <Routes>
               {/* Public Routes */}
               <Route path="/login" element={<Login />} />
+              <Route path="/admin/login" element={<AdminLogin />} />   {/* <-- Admin Gateway */}
+              <Route path="/admin-login" element={<AdminLogin />} />   {/* <-- Direct Alias */}
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password/:token" element={<ResetPassword />} />
               <Route path="/admission" element={<AdmissionForm />} />
