@@ -1,3 +1,6 @@
+import PendingRows from '../../components/PendingRows';
+import EmptyArt from '../../components/EmptyArt';
+import { ClipboardList as PortalIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -55,10 +58,10 @@ const MyAssignments = () => {
       <Navbar title="My Assignments" subtitle="View and submit your assignments" />
 
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : assignments.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📋</p>
+          <EmptyArt><PortalIcon size={18}/></EmptyArt>
           <p className="text-gray-500">No assignments yet</p>
         </div>
       ) : (
@@ -74,15 +77,15 @@ const MyAssignments = () => {
                 </div>
                 {a.isSubmitted ? (
                   <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-medium">
-                    ✅ Submitted
+                    Submitted
                   </span>
                 ) : isOverdue(a.dueDate) ? (
                   <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full font-medium">
-                    ⏰ Overdue
+                    Overdue
                   </span>
                 ) : (
                   <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-medium">
-                    📝 Pending
+                    Pending
                   </span>
                 )}
               </div>
@@ -90,9 +93,9 @@ const MyAssignments = () => {
               <p className="text-sm text-gray-600 mt-2 line-clamp-3">{a.description}</p>
 
               <div className="mt-4 space-y-1 text-xs text-gray-500">
-                <p>👨‍🏫 By: {a.createdBy?.name}</p>
-                <p>📅 Due: {new Date(a.dueDate).toLocaleString()}</p>
-                <p>📊 Marks: {a.totalMarks}</p>
+                <p>By: {a.createdBy?.name}</p>
+                <p>Due: {new Date(a.dueDate).toLocaleString()}</p>
+                <p>Marks: {a.totalMarks}</p>
               </div>
 
               {a.mySubmission?.marks !== undefined && (
@@ -116,7 +119,7 @@ const MyAssignments = () => {
                 disabled={isOverdue(a.dueDate) && !a.isSubmitted}
                 className="w-full btn-primary mt-4 text-sm disabled:opacity-50"
               >
-                {a.isSubmitted ? '✏️ Edit Submission' : '📤 Submit Now'}
+                {a.isSubmitted ? 'Edit Submission' : 'Submit Now'}
               </button>
             </div>
           ))}
@@ -132,7 +135,7 @@ const MyAssignments = () => {
                 <h3 className="text-lg font-semibold">Submit Assignment</h3>
                 <p className="text-sm text-gray-500">{selectedAssignment.title}</p>
               </div>
-              <button onClick={() => setShowSubmitModal(false)} className="text-2xl">×</button>
+              <button aria-label="Close" onClick={() => setShowSubmitModal(false)} className="text-2xl">×</button>
             </div>
 
             <div className="bg-blue-50 p-3 rounded-lg mb-4">
@@ -152,7 +155,7 @@ const MyAssignments = () => {
 
             <div className="flex justify-end gap-2 mt-4">
               <button onClick={() => setShowSubmitModal(false)} className="btn-secondary">Cancel</button>
-              <button onClick={handleSubmit} className="btn-primary">📤 Submit</button>
+              <button onClick={handleSubmit} className="btn-primary">Submit</button>
             </div>
           </div>
         </div>

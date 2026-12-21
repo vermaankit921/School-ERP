@@ -1,3 +1,6 @@
+import PendingRows from '../../components/PendingRows';
+import EmptyArt from '../../components/EmptyArt';
+import { ClipboardList as PortalIcon } from 'lucide-react';
 import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -33,12 +36,7 @@ const MyAttendance = () => {
     excused: 'bg-blue-100 text-blue-700 border-blue-300',
   };
 
-  const statusIcons = {
-    present: '✅',
-    absent: '❌',
-    late: '⏰',
-    excused: '📝',
-  };
+
 
   return (
     <Layout>
@@ -48,23 +46,23 @@ const MyAttendance = () => {
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
         <div className="card bg-gradient-to-br from-blue-500 to-blue-600 text-white">
           <p className="text-3xl font-bold">{summary.percentage || 0}%</p>
-          <p className="text-sm mt-1 opacity-90">📊 Overall</p>
+          <p className="text-sm mt-1 opacity-90">Overall</p>
         </div>
         <div className="card bg-gradient-to-br from-green-50 to-green-100">
           <p className="text-3xl font-bold text-green-600">{summary.present || 0}</p>
-          <p className="text-sm text-gray-600 mt-1">✅ Present</p>
+          <p className="text-sm text-gray-600 mt-1">Present</p>
         </div>
         <div className="card bg-gradient-to-br from-red-50 to-red-100">
           <p className="text-3xl font-bold text-red-600">{summary.absent || 0}</p>
-          <p className="text-sm text-gray-600 mt-1">❌ Absent</p>
+          <p className="text-sm text-gray-600 mt-1">Absent</p>
         </div>
         <div className="card bg-gradient-to-br from-yellow-50 to-yellow-100">
           <p className="text-3xl font-bold text-yellow-600">{summary.late || 0}</p>
-          <p className="text-sm text-gray-600 mt-1">⏰ Late</p>
+          <p className="text-sm text-gray-600 mt-1">Late</p>
         </div>
         <div className="card bg-gradient-to-br from-purple-50 to-purple-100">
           <p className="text-3xl font-bold text-purple-600">{summary.total || 0}</p>
-          <p className="text-sm text-gray-600 mt-1">📋 Total Days</p>
+          <p className="text-sm text-gray-600 mt-1">Total Days</p>
         </div>
       </div>
 
@@ -84,9 +82,9 @@ const MyAttendance = () => {
           ></div>
         </div>
         <p className="text-xs text-gray-500 mt-2">
-          {summary.percentage >= 75 ? '🎉 Excellent attendance!' :
-           summary.percentage >= 60 ? '⚠️ Good, but can be better' :
-           '⚠️ Low attendance, needs improvement'}
+          {!summary.total ? 'No attendance recorded yet' : summary.percentage >= 75 ? 'Excellent attendance!' :
+           summary.percentage >= 60 ? 'Good, but can be better' :
+           'Low attendance, needs improvement'}
         </p>
       </div>
 
@@ -95,10 +93,10 @@ const MyAttendance = () => {
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Attendance</h3>
 
         {loading ? (
-          <p className="text-center py-8 text-gray-500">Loading...</p>
+          <PendingRows/>
         ) : attendance.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-5xl mb-4">📋</p>
+            <EmptyArt><PortalIcon size={18}/></EmptyArt>
             <p className="text-gray-500">No attendance records yet</p>
           </div>
         ) : (
@@ -106,7 +104,7 @@ const MyAttendance = () => {
             {attendance.map(record => (
               <div key={record._id} className="flex items-center justify-between p-4 border border-gray-100 rounded-lg hover:shadow-sm transition-shadow">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{statusIcons[record.status]}</span>
+
                   <div>
                     <p className="font-medium text-gray-800">
                       {new Date(record.date).toLocaleDateString('en-US', {

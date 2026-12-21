@@ -14,8 +14,9 @@ import NotificationBell from './NotificationBell';
 import DecisionDialog from './DecisionDialog';
 import './admin-shell.css';
 import './admin-details.css';
+import './portal.css';
 
-const sections = [
+const adminSections = [
   ['Overview', [
     ['dashboard','Dashboard', LayoutDashboard], ['reports','Reports', BarChart3],
   ]],
@@ -40,7 +41,29 @@ const sections = [
   ]],
 ];
 
-function Navigation({close}) {
+
+const menus = {
+  student: [
+    ['Overview', [['dashboard','Dashboard',LayoutDashboard],['schedule','Timetable',CalendarClock]]],
+    ['Academics', [['attendance','Attendance',ClipboardCheck],['marks','Results',BarChart3],['assignments','Assignments',ClipboardList],['materials','Study materials',BookOpen]]],
+    ['Campus', [['fees','Fees',IndianRupee],['library','Library',Library],['notices','Notices',Bell],['/calendar','Calendar',Calendar]]],
+  ],
+  teacher: [
+    ['Overview', [['dashboard','Dashboard',LayoutDashboard],['timetable','Timetable',CalendarClock]]],
+    ['Classroom', [['attendance','Mark attendance',ClipboardCheck],['view-attendance','Attendance reports',BarChart3],['marks','Exams & marks',FileText],['assignments','Assignments',ClipboardList],['materials','Study materials',BookOpen]]],
+    ['Staff', [['salary','Salary',Wallet],['leave','Leave',Clock],['notices','Notices',Bell],['/calendar','Calendar',Calendar]]],
+  ],
+  parent: [
+    ['Overview', [['dashboard','Dashboard',LayoutDashboard],['children','My children',Users],['fees','Fees',IndianRupee]]],
+    ['Campus', [['notices','Notices',Bell],['/calendar','Calendar',Calendar]]],
+  ],
+};
+
+function pathFor(role,slug) {
+  return slug.startsWith('/') ? slug : '/' + role + '/' + slug;
+}
+
+function Navigation({close,role,sections}) {
   const {logout} = useAuth();
   const menu = useRef(null);
   const {pathname} = useLocation();
@@ -52,10 +75,10 @@ function Navigation({close}) {
     <div className="erp-logo"><span><School size={20}/></span><strong>SchoolERP</strong>
       {close && <button onClick={close} aria-label="Close menu"><X size={19}/></button>}
     </div>
-    <nav aria-label="Administration" ref={menu}>
+    <nav aria-label={role==='admin'?'Administration':role+' navigation'} ref={menu}>
       {sections.map(([name,items])=><div key={name}>
         <h2>{name}</h2>
-        {items.map(([slug,label,Icon])=><NavLink key={slug} title={label} aria-label={label} to={'/admin/'+slug} onClick={close}>
+        {items.map(([slug,label,Icon])=><NavLink key={slug} title={label} aria-label={label} to={pathFor(role,slug)} onClick={close}>
           <Icon size={17} strokeWidth={1.8}/><span>{label}</span>
         </NavLink>)}
       </div>)}
@@ -69,6 +92,9 @@ function Navigation({close}) {
 
 export default function AdminShell({children}) {
   const {user} = useAuth();
+  const role = Object.hasOwn(menus,user?.role) ? user.role : 'admin';
+  const sections = menus[role] || adminSections;
+  const label = role[0].toUpperCase()+role.slice(1);
   const {isDark,toggleTheme} = useTheme();
   const socket = useSocket();
   const drawer = useRef(null);
@@ -78,13 +104,13 @@ export default function AdminShell({children}) {
     setCompact(!compact);
   }
   const {pathname} = useLocation();
-  const group = sections.find(([,items])=>items.some(([slug])=>pathname==='/admin/'+slug));
+  const group = sections.find(([,items])=>items.some(([slug])=>pathname===pathFor(role,slug) || (slug==='children' && pathname.startsWith('/parent/child/'))));
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[pathname]);
-  return <div className="erp-shell" data-compact={compact}>
+  return <div className="erp-shell" data-portal={role} data-compact={compact}>
     <DecisionDialog/>
-    <aside id="admin-rail" className="erp-rail"><Navigation/></aside>
-    <dialog ref={drawer} aria-label="Admin menu" onClick={e=>{if(e.target===drawer.current) drawer.current.close();}}>
-      <div className="erp-rail"><Navigation close={()=>drawer.current.close()}/></div>
+    <aside id="admin-rail" className="erp-rail"><Navigation role={role} sections={sections} /></aside>
+    <dialog ref={drawer} aria-label={label+' menu'} onClick={e=>{if(e.target===drawer.current) drawer.current.close();}}>
+      <div className="erp-rail"><Navigation role={role} sections={sections} close={()=>drawer.current.close()}/></div>
     </dialog>
     <div className="erp-body">
       <div className="erp-bar">
@@ -96,10 +122,10 @@ export default function AdminShell({children}) {
           title={compact?'Expand sidebar':'Collapse sidebar'} onClick={toggleRail}>
           {compact?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}
         </button>
-        <strong><span>Admin</span><b>/</b>{group?.[0] || 'Account'}</strong>
+        <strong><span>{label}</span><b>/</b>{group?.[0] || 'Account'}</strong>
         <div className="erp-tools">
-          <GlobalSearch/>
-          <span className="erp-online" data-online={!!socket?.isConnected}>{socket?.isConnected ? (socket.onlineUsers?.length ?? 0)+' online' : 'Offline'}</span>
+          {role==='admin' && <GlobalSearch/>}
+          {role==='admin' && <span className="erp-online" data-online={!!socket?.isConnected}>{socket?.isConnected ? (socket.onlineUsers?.length ?? 0)+' online' : 'Offline'}</span>}
           <NotificationBell/>
           <button aria-label={isDark?'Switch to light mode':'Switch to dark mode'} onClick={toggleTheme}>
             {isDark?<Sun size={18}/>:<Moon size={18}/>}

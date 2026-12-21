@@ -1,8 +1,4 @@
-import { useAuth } from '../context/AuthState';
-
 export default function EmptyArt({children}) {
-  const {user} = useAuth();
-  if (!['admin','superadmin'].includes(user?.role)) return <p className="text-5xl mb-4">{children}</p>;
   return <span className="erp-art" aria-hidden="true">
     <svg width="114" height="74" viewBox="0 0 114 74" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
       <ellipse cx="57" cy="66" rx="43" ry="4" fill="var(--low)" stroke="none"/>

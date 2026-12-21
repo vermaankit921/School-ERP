@@ -1,3 +1,6 @@
+import PendingRows from '../../components/PendingRows';
+import EmptyArt from '../../components/EmptyArt';
+import { ClipboardList as PortalIcon } from 'lucide-react';
 import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect, useCallback } from 'react';
@@ -26,6 +29,7 @@ const ChildDetail = () => {
   const [timetable, setTimetable] = useState([]);
   const [assignments, setAssignments] = useState([]);
 
+  const [unavailable,setUnavailable] = useState([]);
   const fetchChildData = useCallback(async () => {
     try {
       // Fetch child details first
@@ -33,11 +37,16 @@ const ChildDetail = () => {
       setChild(childRes.data.data);
 
       // Then fetch all related data in parallel
+      const missing = [];
+      const unavailableSection = name => {
+        missing.push(name);
+        return {data:{data:[],summary:{}}};
+      };
       const [attendanceRes, resultsRes, feesRes, assignmentsRes] = await Promise.all([
-        API.get(`/attendance/student/${childId}`).catch(() => ({ data: { data: [], summary: {} } })),
-        API.get(`/exams/student/${childId}`).catch(() => ({ data: { data: [], summary: {} } })),
-        API.get(`/fees/student/${childId}`).catch(() => ({ data: { data: [], summary: {} } })),
-        API.get('/assignments').catch(() => ({ data: { data: [] } })),
+        API.get(`/attendance/student/${childId}`).catch(() => unavailableSection('attendance')),
+        API.get(`/exams/student/${childId}`).catch(() => unavailableSection('marks')),
+        API.get(`/fees/student/${childId}`).catch(() => unavailableSection('fees')),
+        API.get('/assignments').catch(() => unavailableSection('assignments')),
       ]);
 
       setAttendance(attendanceRes.data);
@@ -45,9 +54,9 @@ const ChildDetail = () => {
       setFees(feesRes.data);
 
       // Filter assignments for this child's class
-      const childClass = childRes.data.data?.class?._id;
+      const childClass = childRes.data.data?.class?._id || childRes.data.data?.class;
       const childAssignments = (assignmentsRes.data.data || []).filter(
-        a => a.class?._id === childClass || a.class === childClass
+        a => childClass && (a.class?._id === childClass || a.class === childClass)
       );
       setAssignments(childAssignments);
 
@@ -57,9 +66,10 @@ const ChildDetail = () => {
           const ttRes = await API.get(`/timetable/class/${childClass}`);
           setTimetable(ttRes.data.data || []);
         } catch {
-        console.warn('Unable to load data in ChildDetail');
+          missing.push('timetable');
+        }
       }
-      }
+      setUnavailable(missing);
     } catch (error) {
       toast.error('Failed to load child data');
       console.error(error);
@@ -73,14 +83,14 @@ const ChildDetail = () => {
   }, [fetchChildData]);
 
   if (loading) {
-    return <Layout><div className="card text-center py-16">Loading...</div></Layout>;
+    return <Layout><PendingRows/></Layout>;
   }
 
   if (!child) {
     return (
       <Layout>
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">🚫</p>
+          <EmptyArt><PortalIcon size={18}/></EmptyArt>
           <h3 className="text-xl font-bold">Child not found</h3>
           <button onClick={() => navigate('/parent/children')} className="btn-primary mt-4">
             ← Back to My Children
@@ -119,12 +129,12 @@ const ChildDetail = () => {
   };
 
   const tabs = [
-    { id: 'overview', label: 'Overview', icon: '👤' },
-    { id: 'attendance', label: 'Attendance', icon: '✅' },
-    { id: 'marks', label: 'Marks', icon: '📊' },
-    { id: 'fees', label: 'Fees', icon: '💰' },
-    { id: 'timetable', label: 'Timetable', icon: '📅' },
-    { id: 'assignments', label: 'Assignments', icon: '📋' },
+    { id: 'overview', label: 'Overview' },
+    { id: 'attendance', label: 'Attendance' },
+    { id: 'marks', label: 'Marks' },
+    { id: 'fees', label: 'Fees' },
+    { id: 'timetable', label: 'Timetable' },
+    { id: 'assignments', label: 'Assignments' },
   ];
 
   return (
@@ -142,13 +152,13 @@ const ChildDetail = () => {
           <div className="flex-1">
             <h2 className="text-4xl font-bold">{child.user?.name}</h2>
             <div className="flex gap-4 mt-2 text-sm opacity-90 flex-wrap">
-              <span>🎓 {formatClass(child.class?.name, child.section)}</span>
-              <span>🔢 Roll #{child.rollNumber}</span>
-              <span>🆔 {child.enrollmentNumber}</span>
+              <span>{formatClass(child.class?.name, child.section)}</span>
+              <span>Roll #{child.rollNumber}</span>
+              <span>ID {child.enrollmentNumber || '—'}</span>
             </div>
-            <div className="flex gap-4 mt-2 text-sm opacity-90">
-              <span>📧 {child.user?.email}</span>
-              {child.user?.phone && <span>📞 {child.user?.phone}</span>}
+            <div className="child-contact flex gap-4 mt-2 text-sm opacity-90">
+              <span>{child.user?.email}</span>
+              {child.user?.phone && <span>{child.user?.phone}</span>}
             </div>
           </div>
         </div>
@@ -156,19 +166,19 @@ const ChildDetail = () => {
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
           <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center backdrop-blur-sm">
-            <p className="text-3xl font-bold">{attendance.summary?.percentage || 0}%</p>
+            <p className="text-3xl font-bold">{attendance.summary?.total ? attendance.summary.percentage + "%" : "—"}</p>
             <p className="text-xs opacity-90">Attendance</p>
           </div>
           <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center backdrop-blur-sm">
-            <p className="text-3xl font-bold">{results.summary?.overallPercentage || 0}%</p>
+            <p className="text-3xl font-bold">{results.summary?.total ? results.summary.overallPercentage + "%" : "—"}</p>
             <p className="text-xs opacity-90">Avg Score</p>
           </div>
           <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center backdrop-blur-sm">
-            <p className="text-3xl font-bold">{results.summary?.total || 0}</p>
+            <p className="text-3xl font-bold">{unavailable.includes('marks') ? '—' : results.summary?.total || 0}</p>
             <p className="text-xs opacity-90">Exams</p>
           </div>
           <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center backdrop-blur-sm">
-            <p className="text-3xl font-bold">₹{fees.summary?.totalDue || 0}</p>
+            <p className="text-3xl font-bold">{unavailable.includes('fees') ? '—' : '₹'+(fees.summary?.totalDue || 0)}</p>
             <p className="text-xs opacity-90">Fees Due</p>
           </div>
         </div>
@@ -176,26 +186,26 @@ const ChildDetail = () => {
 
       {/* Tabs */}
       <div className="card mb-4 p-2">
-        <div className="flex gap-1 overflow-x-auto">
+        <div className="record-tabs">
           {tabs.map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+            <button key={tab.id} aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
-                activeTab === tab.id ? 'bg-orange-500 text-white' : 'text-gray-600 hover:bg-gray-100'
+                activeTab === tab.id ? 'record-selected' : 'text-gray-600 hover:bg-gray-100'
               }`}>
-              {tab.icon} {tab.label}
+              {tab.label}
             </button>
           ))}
         </div>
       </div>
 
-      {/* TAB CONTENT */}
+      {unavailable.includes(activeTab) && <p className="home-alert" role="alert">Couldn’t load this section. <button onClick={()=>{setLoading(true);fetchChildData();}}>Try again</button></p>}
 
       {/* Overview Tab */}
-      {activeTab === 'overview' && (
+      {!unavailable.includes(activeTab) && activeTab === 'overview' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="card">
             <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <span className="text-2xl">👤</span> Personal Information
+               Personal Information
             </h3>
             <div className="space-y-3 text-sm">
               <InfoRow label="Full Name" value={child.user?.name} />
@@ -209,7 +219,7 @@ const ChildDetail = () => {
 
           <div className="card">
             <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <span className="text-2xl">🎓</span> Academic Information
+               Academic Information
             </h3>
             <div className="space-y-3 text-sm">
               <InfoRow label="Enrollment No" value={child.enrollmentNumber} />
@@ -217,28 +227,28 @@ const ChildDetail = () => {
               <InfoRow label="Section" value={child.section} />
               <InfoRow label="Roll Number" value={child.rollNumber} />
               <InfoRow label="Admission Date" value={child.admissionDate ? new Date(child.admissionDate).toLocaleDateString() : 'N/A'} />
-              <InfoRow label="Status" value={child.isActive ? '✅ Active' : '❌ Inactive'} />
+              <InfoRow label="Status" value={child.isActive !== false ? 'Active' : 'Inactive'} />
             </div>
           </div>
         </div>
       )}
 
       {/* Attendance Tab */}
-      {activeTab === 'attendance' && (
+      {!unavailable.includes(activeTab) && activeTab === 'attendance' && (
         <>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-            <StatCard label="Total Days" value={attendance.summary?.total || 0} color="bg-blue-50 text-blue-600" icon="📅" />
-            <StatCard label="Present" value={attendance.summary?.present || 0} color="bg-green-50 text-green-600" icon="✅" />
-            <StatCard label="Absent" value={attendance.summary?.absent || 0} color="bg-red-50 text-red-600" icon="❌" />
-            <StatCard label="Late" value={attendance.summary?.late || 0} color="bg-yellow-50 text-yellow-600" icon="⏰" />
-            <StatCard label="Percentage" value={`${attendance.summary?.percentage || 0}%`} color="bg-purple-50 text-purple-600" icon="📊" />
+            <StatCard label="Total Days" value={attendance.summary?.total || 0} color="bg-blue-50 text-blue-600" />
+            <StatCard label="Present" value={attendance.summary?.present || 0} color="bg-green-50 text-green-600" />
+            <StatCard label="Absent" value={attendance.summary?.absent || 0} color="bg-red-50 text-red-600" />
+            <StatCard label="Late" value={attendance.summary?.late || 0} color="bg-yellow-50 text-yellow-600" />
+            <StatCard label="Percentage" value={`${attendance.summary?.percentage || 0}%`} color="bg-purple-50 text-purple-600" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             {/* Pie Chart */}
             {attendancePieData.length > 0 ? (
               <div className="card">
-                <h3 className="font-semibold mb-4">📊 Attendance Distribution</h3>
+                <h3 className="font-semibold mb-4">Attendance Distribution</h3>
                 <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
                     <Pie data={attendancePieData} cx="50%" cy="50%" innerRadius={60} outerRadius={90} dataKey="value" label>
@@ -251,14 +261,14 @@ const ChildDetail = () => {
               </div>
             ) : (
               <div className="card text-center py-12">
-                <p className="text-5xl mb-2">📭</p>
+                <EmptyArt><PortalIcon size={18}/></EmptyArt>
                 <p className="text-gray-500">No attendance data yet</p>
               </div>
             )}
 
             {/* Progress */}
             <div className="card">
-              <h3 className="font-semibold mb-4">📈 Attendance Performance</h3>
+              <h3 className="font-semibold mb-4">Attendance Performance</h3>
               <div className="space-y-4">
                 <div>
                   <div className="flex justify-between mb-1">
@@ -272,8 +282,8 @@ const ChildDetail = () => {
                     }`} style={{ width: `${attendance.summary?.percentage || 0}%` }}></div>
                   </div>
                   <p className="text-xs text-gray-500 mt-1">
-                    {attendance.summary?.percentage >= 75 ? '🎉 Excellent!' :
-                     attendance.summary?.percentage >= 60 ? '⚠️ Good, can improve' : '⚠️ Needs improvement'}
+                    {!attendance.summary?.total ? 'No attendance recorded' : attendance.summary?.percentage >= 75 ? 'Excellent!' :
+                     attendance.summary?.percentage >= 60 ? 'Good, can improve' : 'Needs improvement'}
                   </p>
                 </div>
               </div>
@@ -282,7 +292,7 @@ const ChildDetail = () => {
 
           {/* Attendance History */}
           <div className="card">
-            <h3 className="font-semibold mb-4">📋 Recent Attendance</h3>
+            <h3 className="font-semibold mb-4">Recent Attendance</h3>
             {attendance.data?.length > 0 ? (
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {attendance.data.slice(0, 30).map(record => (
@@ -307,18 +317,18 @@ const ChildDetail = () => {
       )}
 
       {/* Marks Tab */}
-      {activeTab === 'marks' && (
+      {!unavailable.includes(activeTab) && activeTab === 'marks' && (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            <StatCard label="Total Exams" value={results.summary?.total || 0} color="bg-blue-50 text-blue-600" icon="📝" />
-            <StatCard label="Overall %" value={`${results.summary?.overallPercentage || 0}%`} color="bg-purple-50 text-purple-600" icon="📊" />
-            <StatCard label="Total Marks" value={`${results.summary?.obtained || 0}/${results.summary?.totalMarks || 0}`} color="bg-green-50 text-green-600" icon="🎯" />
-            <StatCard label="Passed" value={`${results.summary?.passed || 0}`} color="bg-emerald-50 text-emerald-600" icon="✅" />
+            <StatCard label="Total Exams" value={results.summary?.total || 0} color="bg-blue-50 text-blue-600" />
+            <StatCard label="Overall %" value={`${results.summary?.overallPercentage || 0}%`} color="bg-purple-50 text-purple-600" />
+            <StatCard label="Total Marks" value={`${results.summary?.obtained || 0}/${results.summary?.totalMarks || 0}`} color="bg-green-50 text-green-600" />
+            <StatCard label="Passed" value={`${results.summary?.passed ?? results.data.filter(r=>r.status==='pass').length}`} color="bg-emerald-50 text-emerald-600" />
           </div>
 
           {marksData.length > 0 && (
             <div className="card mb-6">
-              <h3 className="font-semibold mb-4">📊 Performance Chart</h3>
+              <h3 className="font-semibold mb-4">Performance Chart</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={marksData}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -332,7 +342,7 @@ const ChildDetail = () => {
           )}
 
           <div className="card">
-            <h3 className="font-semibold mb-4">📋 All Exam Results</h3>
+            <h3 className="font-semibold mb-4">All Exam Results</h3>
             {results.data?.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -376,7 +386,7 @@ const ChildDetail = () => {
       )}
 
       {/* Fees Tab */}
-      {activeTab === 'fees' && (
+      {!unavailable.includes(activeTab) && activeTab === 'fees' && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <div className="card bg-gradient-to-br from-blue-500 to-blue-600 text-white">
@@ -395,9 +405,9 @@ const ChildDetail = () => {
 
           <div className="card">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-semibold">💰 Fee Records</h3>
+              <h3 className="font-semibold">Fee Records</h3>
               <button onClick={() => navigate('/parent/fees')} className="btn-primary text-sm">
-                💳 Pay Fees
+                View fees
               </button>
             </div>
             {fees.data?.length > 0 ? (
@@ -405,9 +415,7 @@ const ChildDetail = () => {
                 {fees.data.map(fee => (
                   <div key={fee._id} className="flex justify-between items-center p-4 border border-gray-100 rounded-lg hover:shadow-sm">
                     <div className="flex items-center gap-4">
-                      <div className="p-3 bg-orange-50 rounded-lg">
-                        <span className="text-2xl">💰</span>
-                      </div>
+                      <div className="p-3 bg-orange-50 rounded-lg"><PortalIcon size={18}/></div>
                       <div>
                         <p className="font-semibold capitalize">{fee.feeType} Fee</p>
                         <p className="text-xs text-gray-500">
@@ -434,11 +442,11 @@ const ChildDetail = () => {
       )}
 
       {/* Timetable Tab */}
-      {activeTab === 'timetable' && (
+      {!unavailable.includes(activeTab) && activeTab === 'timetable' && (
         <>
           {timetable.length === 0 ? (
             <div className="card text-center py-16">
-              <p className="text-6xl mb-4">📅</p>
+              <EmptyArt><PortalIcon size={18}/></EmptyArt>
               <p className="text-gray-500">No timetable available yet</p>
             </div>
           ) : (
@@ -476,11 +484,11 @@ const ChildDetail = () => {
       )}
 
       {/* Assignments Tab */}
-      {activeTab === 'assignments' && (
+      {!unavailable.includes(activeTab) && activeTab === 'assignments' && (
         <>
           {assignments.length === 0 ? (
             <div className="card text-center py-16">
-              <p className="text-6xl mb-4">📋</p>
+              <EmptyArt><PortalIcon size={18}/></EmptyArt>
               <p className="text-gray-500">No assignments yet</p>
             </div>
           ) : (
@@ -502,25 +510,25 @@ const ChildDetail = () => {
                       </div>
                       {mySubmission ? (
                         <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-medium">
-                          ✅ Submitted
+                          Submitted
                         </span>
                       ) : isOverdue ? (
                         <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full font-medium">
-                          ⏰ Overdue
+                          Overdue
                         </span>
                       ) : (
                         <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-medium">
-                          📝 Pending
+                          Pending
                         </span>
                       )}
                     </div>
                     <p className="text-sm text-gray-600 line-clamp-2 mb-3">{a.description}</p>
                     <div className="text-xs text-gray-500 space-y-1">
-                      <p>📅 Due: {new Date(a.dueDate).toLocaleString()}</p>
-                      <p>📊 Marks: {a.totalMarks}</p>
+                      <p>Due: {new Date(a.dueDate).toLocaleString()}</p>
+                      <p>Marks: {a.totalMarks}</p>
                       {mySubmission?.marks !== undefined && (
                         <p className="text-green-600 font-medium">
-                          ✅ Score: {mySubmission.marks}/{a.totalMarks}
+                          Score: {mySubmission.marks}/{a.totalMarks}
                         </p>
                       )}
                     </div>
@@ -543,10 +551,10 @@ const InfoRow = ({ label, value, capitalize }) => (
   </div>
 );
 
-const StatCard = ({ label, value, color, icon }) => (
+const StatCard = ({ label, value, color }) => (
   <div className="card">
     <div className={`inline-flex p-2 rounded-lg ${color} mb-2`}>
-      <span className="text-xl">{icon}</span>
+
     </div>
     <p className="text-2xl font-bold text-gray-800">{value}</p>
     <p className="text-xs text-gray-500 mt-1">{label}</p>

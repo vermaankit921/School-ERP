@@ -1,3 +1,6 @@
+import PendingRows from '../../components/PendingRows';
+import EmptyArt from '../../components/EmptyArt';
+import { Wallet as PortalIcon } from 'lucide-react';
 import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -116,17 +119,13 @@ const MyFees = () => {
 
         {loading ? (
 
-          <p className="text-center py-8">
-            Loading...
-          </p>
+          <PendingRows/>
 
         ) : fees.length === 0 ? (
 
           <div className="text-center py-12">
 
-            <p className="text-5xl mb-4">
-              💰
-            </p>
+            <EmptyArt><PortalIcon size={18}/></EmptyArt>
 
             <p className="text-gray-500">
               No fee records
@@ -147,13 +146,7 @@ const MyFees = () => {
 
                 <div className="flex items-center gap-4">
 
-                  <div className="p-3 bg-purple-50 rounded-lg">
-
-                    <span className="text-2xl">
-                      💰
-                    </span>
-
-                  </div>
+                  <div className="p-3 bg-purple-50 rounded-lg"><PortalIcon size={18}/></div>
 
                   <div>
 
@@ -216,7 +209,7 @@ const MyFees = () => {
                         }
                         className="text-blue-600 hover:underline text-sm"
                       >
-                        📄 Receipt
+                        Receipt
                       </button>
 
                     )}

@@ -1,3 +1,6 @@
+import PendingRows from '../components/PendingRows';
+import EmptyArt from '../components/EmptyArt';
+import { CalendarDays as PortalIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import Navbar from '../components/Navbar';
@@ -29,6 +32,8 @@ const Leave = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formData.toDate < formData.fromDate) return toast.error('End date must be on or after the start date.');
+    if (!formData.reason.trim()) return toast.error('Enter a reason for your leave.');
     try {
       await API.post('/leaves', formData);
       toast.success('Leave applied!');
@@ -52,14 +57,14 @@ const Leave = () => {
 
       <div className="flex justify-end mb-4">
         <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-          ➕ Apply for Leave
+          Apply for Leave
         </button>
       </div>
 
-      {loading ? <div className="card text-center py-8">Loading...</div> :
+      {loading ? <PendingRows/> :
        leaves.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">🏖️</p>
+          <EmptyArt><PortalIcon size={18}/></EmptyArt>
           <p className="text-gray-500">No leave applications</p>
         </div>
       ) : (
@@ -97,8 +102,8 @@ const Leave = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-md">
             <div className="flex justify-between mb-6">
-              <h3 className="text-lg font-semibold">🏖️ Apply for Leave</h3>
-              <button onClick={() => setShowModal(false)} className="text-2xl">×</button>
+              <h3 className="text-lg font-semibold">Apply for Leave</h3>
+              <button aria-label="Close" onClick={() => setShowModal(false)} className="text-2xl">×</button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -106,23 +111,23 @@ const Leave = () => {
                 <select value={formData.leaveType}
                   onChange={(e) => setFormData({...formData, leaveType: e.target.value})}
                   className="input-field" required>
-                  <option value="sick">🤒 Sick Leave</option>
-                  <option value="casual">😌 Casual Leave</option>
-                  <option value="emergency">🚨 Emergency</option>
-                  <option value="vacation">🏖️ Vacation</option>
-                  <option value="other">📝 Other</option>
+                  <option value="sick">Sick Leave</option>
+                  <option value="casual">Casual Leave</option>
+                  <option value="emergency">Emergency</option>
+                  <option value="vacation">Vacation</option>
+                  <option value="other">Other</option>
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">From *</label>
-                  <input type="date" value={formData.fromDate}
+                  <input type="date" aria-label="Start date" value={formData.fromDate}
                     onChange={(e) => setFormData({...formData, fromDate: e.target.value})}
                     className="input-field" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">To *</label>
-                  <input type="date" value={formData.toDate}
+                  <input type="date" aria-label="End date" min={formData.fromDate} value={formData.toDate}
                     onChange={(e) => setFormData({...formData, toDate: e.target.value})}
                     className="input-field" required />
                 </div>

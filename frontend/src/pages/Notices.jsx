@@ -11,7 +11,6 @@ import { useAuth } from '../context/AuthState';
 
 const Notices = () => {
   const { user } = useAuth();
-  const adminView = ['admin','superadmin'].includes(user?.role);
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -61,10 +60,7 @@ const Notices = () => {
     }
   };
 
-  const typeIcons = {
-    general: '📢', urgent: '🚨', event: '🎉',
-    holiday: '🏖️', exam: '📝', fee: '💰',
-  };
+
 
   const typeColors = {
     general: 'border-l-blue-500 bg-blue-50',
@@ -82,16 +78,16 @@ const Notices = () => {
       {canPost && (
         <div className="flex justify-end mb-4">
           <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-            {adminView ? <Plus className="erp-icon"/> : '➕'} Post Notice
+            <Plus className="erp-icon"/> Post Notice
           </button>
         </div>
       )}
 
       {loading ? (
-        adminView ? <PendingRows/> : <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : notices.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">{adminView ? <EmptyArt><Megaphone/></EmptyArt> : '📢'}</p>
+          <p className="text-6xl mb-4"><EmptyArt><Megaphone/></EmptyArt></p>
           <p className="text-gray-500">No notices yet</p>
         </div>
       ) : (
@@ -99,10 +95,10 @@ const Notices = () => {
           {notices.map(notice => (
             <div key={notice._id} className={`card border-l-4 ${typeColors[notice.type]} relative`}>
               {notice.isPinned && (
-                <span className="absolute top-3 right-3 bg-red-500 text-white text-xs px-2 py-1 rounded-full">📌 Pinned</span>
+                <span className="absolute top-3 right-3 bg-red-500 text-white text-xs px-2 py-1 rounded-full">Pinned</span>
               )}
               <div className="flex items-start gap-4">
-                <div className="text-4xl">{adminView ? <Megaphone size={24}/> : typeIcons[notice.type]}</div>
+                <div className="text-4xl">{<Megaphone size={24}/>}</div>
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-lg font-bold text-gray-800">{notice.title}</h3>
@@ -112,13 +108,13 @@ const Notices = () => {
                   </div>
                   <p className="text-gray-600 mb-3">{notice.description}</p>
                   <div className="flex items-center gap-4 text-xs text-gray-500">
-                    <span>{adminView ? <User className="erp-icon"/> : '👤'} {notice.postedBy?.name} ({notice.postedBy?.role})</span>
-                    <span>{adminView ? <Calendar className="erp-icon"/> : '📅'} {new Date(notice.createdAt).toLocaleString()}</span>
+                    <span><User className="erp-icon"/> {notice.postedBy?.name} ({notice.postedBy?.role})</span>
+                    <span><Calendar className="erp-icon"/> {new Date(notice.createdAt).toLocaleString()}</span>
                   </div>
                 </div>
                 {canPost && (
                   <button onClick={() => handleDelete(notice._id)} className="text-red-500 hover:bg-red-100 p-2 rounded">
-                    {adminView ? <Trash2 size={16} aria-label="Delete notice"/> : '🗑️'}
+                    {<Trash2 size={16} aria-label="Delete notice"/>}
                   </button>
                 )}
               </div>
@@ -133,7 +129,7 @@ const Notices = () => {
           <div className="bg-white rounded-xl p-6 w-full max-w-xl">
             <div className="flex justify-between mb-6">
               <h3 className="text-lg font-semibold">Post New Notice</h3>
-              <button onClick={() => setShowModal(false)} className="text-2xl">×</button>
+              <button aria-label="Close" onClick={() => setShowModal(false)} className="text-2xl">×</button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -154,12 +150,12 @@ const Notices = () => {
                   <select value={formData.type}
                     onChange={(e) => setFormData({...formData, type: e.target.value})}
                     className="input-field">
-                    <option value="general">{adminView ? <Megaphone className="erp-icon"/> : '📢'} General</option>
-                    <option value="urgent">🚨 Urgent</option>
-                    <option value="event">🎉 Event</option>
-                    <option value="holiday">🏖️ Holiday</option>
-                    <option value="exam">📝 Exam</option>
-                    <option value="fee">💰 Fee</option>
+                    <option value="general">General</option>
+                    <option value="urgent">Urgent</option>
+                    <option value="event">Event</option>
+                    <option value="holiday">Holiday</option>
+                    <option value="exam">Exam</option>
+                    <option value="fee">Fee</option>
                   </select>
                 </div>
                 <div>
@@ -167,17 +163,17 @@ const Notices = () => {
                   <select value={formData.targetAudience[0]}
                     onChange={(e) => setFormData({...formData, targetAudience: [e.target.value]})}
                     className="input-field">
-                    <option value="all">👥 Everyone</option>
-                    <option value="student">👨‍🎓 Students</option>
-                    <option value="teacher">👨‍🏫 Teachers</option>
-                    <option value="parent">👨‍👩‍👧 Parents</option>
+                    <option value="all">Everyone</option>
+                    <option value="student">Students</option>
+                    <option value="teacher">Teachers</option>
+                    <option value="parent">Parents</option>
                   </select>
                 </div>
               </div>
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={formData.isPinned}
                   onChange={(e) => setFormData({...formData, isPinned: e.target.checked})} />
-                <span className="text-sm">📌 Pin this notice</span>
+                <span className="text-sm">Pin this notice</span>
               </label>
               <div className="flex justify-end gap-2 pt-4 border-t">
                 <button type="button" onClick={() => setShowModal(false)} className="btn-secondary">Cancel</button>

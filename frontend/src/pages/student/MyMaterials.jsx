@@ -1,3 +1,7 @@
+import PendingRows from '../../components/PendingRows';
+import EmptyArt from '../../components/EmptyArt';
+import { BookOpen as PortalIcon } from 'lucide-react';
+import { FileText as PortalFile } from 'lucide-react';
 import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -60,20 +64,17 @@ const MyMaterials = () => {
 
       toast.success('Download started!');
     } else {
-      window.open(`http://localhost:5000${material.fileUrl}`, '_blank');
+      window.open(new URL(material.fileUrl,API.defaults.baseURL).href, '_blank','noopener');
     }
   };
 
   const handleView = (material) => {
     if (!material.fileUrl) return;
     trackDownload(material._id);
-    window.open(material.fileUrl, '_blank');
+    window.open(new URL(material.fileUrl,API.defaults.baseURL).href, '_blank','noopener');
   };
 
-  const typeIcons = {
-    notes: '📝', pdf: '📄', video: '🎬', presentation: '📊',
-    worksheet: '📋', syllabus: '📚', other: '📁',
-  };
+
 
   const typeColors = {
     notes: 'bg-blue-100 text-blue-700',
@@ -102,7 +103,7 @@ const MyMaterials = () => {
       <Navbar title="Study Materials" subtitle={`${materials.length} resources available for you`} />
 
       <div className="card mb-4">
-        <input type="text" placeholder="🔍 Search by title, chapter..."
+        <input type="text" aria-label="Search materials" placeholder="Search by title or chapter"
           value={search} onChange={(e) => setSearch(e.target.value)}
           className="input-field" />
       </div>
@@ -112,14 +113,14 @@ const MyMaterials = () => {
           <div className="flex gap-2">
             <button onClick={() => setActiveSubject('all')}
               className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
-                activeSubject === 'all' ? 'bg-blue-500 text-white' : 'text-gray-600 hover:bg-gray-100'
+                activeSubject === 'all' ? 'record-selected' : 'text-gray-600 hover:bg-gray-100'
               }`}>
-              📚 All ({materials.length})
+              All ({materials.length})
             </button>
             {subjects.map(subject => (
               <button key={subject} onClick={() => setActiveSubject(subject)}
                 className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
-                  activeSubject === subject ? 'bg-blue-500 text-white' : 'text-gray-600 hover:bg-gray-100'
+                  activeSubject === subject ? 'record-selected' : 'text-gray-600 hover:bg-gray-100'
                 }`}>
                 {subject} ({grouped[subject].length})
               </button>
@@ -129,11 +130,11 @@ const MyMaterials = () => {
       )}
 
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : displayMaterials.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📚</p>
-          <p className="text-gray-500">No study materials available</p>
+          <EmptyArt><PortalIcon size={18}/></EmptyArt>
+          <p className="text-gray-500">{search ? "No matching materials" : "No study materials available"}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -141,7 +142,7 @@ const MyMaterials = () => {
             <div key={material._id} className="card hover:shadow-xl transition-shadow">
               <div className="flex items-start gap-3 mb-3">
                 <div className={`p-3 rounded-lg ${typeColors[material.type]}`}>
-                  <span className="text-2xl">{typeIcons[material.type]}</span>
+                  <span className="text-2xl"><PortalFile size={18}/></span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold line-clamp-2">{material.title}</h3>
@@ -150,7 +151,7 @@ const MyMaterials = () => {
               </div>
 
               {material.chapter && (
-                <p className="text-xs text-gray-500 mt-1">📖 {material.chapter}</p>
+                <p className="text-xs text-gray-500 mt-1">{material.chapter}</p>
               )}
 
               {material.description && (
@@ -158,35 +159,35 @@ const MyMaterials = () => {
               )}
 
               <div className="flex justify-between items-center mt-3 pt-3 border-t text-xs text-gray-500">
-                <span>👤 {material.uploadedBy?.name}</span>
-                <span>📥 {material.downloads || 0}</span>
+                <span>{material.uploadedBy?.name}</span>
+                <span>{material.downloads || 0} downloads</span>
               </div>
 
               <div className="mt-3 space-y-2">
                 {material.fileUrl && (
                   <div className="flex gap-2">
                     <button onClick={() => handleView(material)}
-                      className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg text-sm">
-                      👁️ View
+                      className="flex-1 btn-secondary py-2 rounded-lg text-sm">
+                      View
                     </button>
                     <button onClick={() => handleDownload(material)}
                       className="flex-1 btn-primary text-sm">
-                      📥 Download
+                      Download
                     </button>
                   </div>
                 )}
                 {material.videoUrl && (
                   <a href={material.videoUrl} target="_blank" rel="noopener noreferrer"
                     onClick={() => trackDownload(material._id)}
-                    className="w-full bg-purple-500 text-white py-2 rounded-lg text-sm text-center block hover:bg-purple-600">
-                    🎬 Watch Video
+                    className="w-full btn-secondary text-center block">
+                    Watch Video
                   </a>
                 )}
                 {material.externalUrl && (
                   <a href={material.externalUrl} target="_blank" rel="noopener noreferrer"
                     onClick={() => trackDownload(material._id)}
-                    className="w-full bg-green-500 text-white py-2 rounded-lg text-sm text-center block hover:bg-green-600">
-                    🔗 Open Link
+                    className="w-full btn-secondary text-center block">
+                    Open Link
                   </a>
                 )}
               </div>

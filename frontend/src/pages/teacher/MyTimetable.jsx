@@ -1,3 +1,4 @@
+import PendingRows from '../../components/PendingRows';
 import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
@@ -12,7 +13,7 @@ const MyTimetable = () => {
   const [loading, setLoading] = useState(true);
   const [activeDay, setActiveDay] = useState(new Date().toLocaleDateString('en-US', { weekday: 'long' }));
 
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   async function fetchTimetable() {
     try {
@@ -32,7 +33,7 @@ const MyTimetable = () => {
 
           dayData.forEach(day => {
             day.periods?.forEach(period => {
-              if (period.teacher?._id === teacherId || period.teacher === teacherId) {
+              if (teacherId && (period.teacher?._id === teacherId || period.teacher === teacherId)) {
                 teacherSchedule.push({
                   day: day.day,
                   className: cls.name,
@@ -73,19 +74,19 @@ const MyTimetable = () => {
 
       {/* Day Selector */}
       <div className="card mb-6 p-2">
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="week-picker">
           {days.map(day => {
             const count = getDaySchedule(day).length;
             const isToday = day === new Date().toLocaleDateString('en-US', { weekday: 'long' });
             return (
-              <button key={day} onClick={() => setActiveDay(day)}
-                className={`flex-1 min-w-[100px] py-3 px-4 rounded-lg font-medium text-sm transition-all ${
+              <button key={day} aria-pressed={activeDay===day} onClick={() => setActiveDay(day)}
+                className={`py-3 px-1 rounded-lg font-medium text-sm transition-all ${
                   activeDay === day
-                    ? 'bg-indigo-600 text-white shadow-md'
+                    ? 'record-selected'
                     : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}>
                 <div>{day}</div>
-                <div className={`text-xs mt-1 ${activeDay === day ? 'text-indigo-100' : 'text-slate-500'}`}>
+                <div className={`text-xs mt-1 ${activeDay === day ? 'opacity-90' : 'text-slate-500'}`}>
                   {count} {count === 1 ? 'class' : 'classes'}
                   {isToday && ' (Today)'}
                 </div>
@@ -102,7 +103,7 @@ const MyTimetable = () => {
         </h3>
 
         {loading ? (
-          <p className="text-center py-12 text-slate-500">Loading...</p>
+          <PendingRows/>
         ) : todaySchedule.length === 0 ? (
           <div className="text-center py-12">
             <Calendar className="w-16 h-16 text-slate-300 mx-auto mb-3" />

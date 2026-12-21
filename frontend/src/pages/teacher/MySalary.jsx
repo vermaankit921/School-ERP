@@ -1,3 +1,6 @@
+import PendingRows from '../../components/PendingRows';
+import EmptyArt from '../../components/EmptyArt';
+import { Wallet as PortalIcon } from 'lucide-react';
 import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -91,10 +94,10 @@ const MySalary = () => {
     <Layout>
       <Navbar title="My Salary" subtitle="View your salary slips" />
 
-      {loading ? <div className="card text-center py-8">Loading...</div> :
+      {loading ? <PendingRows/> :
        salaries.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">💵</p>
+          <EmptyArt><PortalIcon size={18}/></EmptyArt>
           <p className="text-gray-500">No salary records</p>
         </div>
       ) : (
@@ -134,7 +137,7 @@ const MySalary = () => {
               </div>
 
               <button onClick={() => downloadSlip(salary)} className="w-full btn-primary mt-4 text-sm">
-                📄 Download Slip
+                Download Slip
               </button>
             </div>
           ))}

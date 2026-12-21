@@ -1,3 +1,4 @@
+import PendingRows from '../../components/PendingRows';
 import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -8,6 +9,7 @@ const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 
 const MyTimetable = () => {
   const [timetable, setTimetable] = useState({});
+  const [failed,setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   async function fetchTimetable() {
@@ -18,7 +20,7 @@ const MyTimetable = () => {
       data.forEach(day => { formatted[day.day] = day.periods.sort((a,b) => a.periodNumber - b.periodNumber); });
       setTimetable(formatted);
     } catch {
-        console.warn('Unable to load data in MyTimetable');
+        setFailed(true);
       } finally { setLoading(false); }
   }
 
@@ -30,7 +32,7 @@ const MyTimetable = () => {
     <Layout>
       <Navbar title="My Timetable" subtitle="Your weekly class schedule" />
 
-      {loading ? <div className="card text-center py-8">Loading...</div> : (
+      {failed ? <p role="alert">Couldn’t load the timetable. <button className="btn-secondary" onClick={()=>{setFailed(false);setLoading(true);fetchTimetable();}}>Retry</button></p> : loading ? <PendingRows/> : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {days.map(day => {
             const dayPeriods = timetable[day] || [];

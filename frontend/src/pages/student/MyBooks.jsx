@@ -1,3 +1,6 @@
+import PendingRows from '../../components/PendingRows';
+import EmptyArt from '../../components/EmptyArt';
+import { BookOpen as PortalIcon } from 'lucide-react';
 import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -37,8 +40,8 @@ const MyBooks = () => {
   }, []);
 
   const filtered = allBooks.filter(b =>
-    b.title.toLowerCase().includes(search.toLowerCase()) ||
-    b.author.toLowerCase().includes(search.toLowerCase())
+    b.title?.toLowerCase().includes(search.toLowerCase()) ||
+    b.author?.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -48,21 +51,21 @@ const MyBooks = () => {
       <div className="card mb-4 p-2">
         <div className="flex gap-2">
           <button onClick={() => setActiveTab('my')}
-            className={`flex-1 px-4 py-2 rounded-lg font-medium ${activeTab === 'my' ? 'bg-blue-500 text-white' : 'text-gray-600'}`}>
-            📚 My Books ({books.length})
+            className={`flex-1 px-4 py-2 rounded-lg font-medium ${activeTab === 'my' ? 'record-selected' : 'text-gray-600'}`}>
+            My Books ({books.length})
           </button>
           <button onClick={() => setActiveTab('browse')}
-            className={`flex-1 px-4 py-2 rounded-lg font-medium ${activeTab === 'browse' ? 'bg-blue-500 text-white' : 'text-gray-600'}`}>
-            🔍 Browse Catalog
+            className={`flex-1 px-4 py-2 rounded-lg font-medium ${activeTab === 'browse' ? 'record-selected' : 'text-gray-600'}`}>
+            Browse Catalog
           </button>
         </div>
       </div>
 
       {activeTab === 'my' && (
-        loading ? <div className="card text-center py-8">Loading...</div> :
+        loading ? <PendingRows/> :
         books.length === 0 ? (
           <div className="card text-center py-16">
-            <p className="text-6xl mb-4">📚</p>
+            <EmptyArt><PortalIcon size={18}/></EmptyArt>
             <p className="text-gray-500">No books issued to you</p>
           </div>
         ) : (
@@ -71,7 +74,7 @@ const MyBooks = () => {
               <div key={i} className="card flex items-center justify-between hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-4">
                   <div className="p-3 bg-blue-50 rounded-lg">
-                    <span className="text-3xl">📖</span>
+                    <PortalIcon size={18}/>
                   </div>
                   <div>
                     <h3 className="font-bold">{book.title}</h3>
@@ -88,7 +91,7 @@ const MyBooks = () => {
                     new Date() > new Date(book.dueDate) ? 'bg-red-100 text-red-700' :
                     'bg-blue-100 text-blue-700'
                   }`}>
-                    {book.status === 'returned' ? '✅ Returned' : new Date() > new Date(book.dueDate) ? '⏰ Overdue' : '📖 Issued'}
+                    {book.status === 'returned' ? 'Returned' : new Date() > new Date(book.dueDate) ? 'Overdue' : 'Issued'}
                   </span>
                   {book.fine > 0 && (
                     <p className="text-red-600 font-bold mt-1">Fine: ₹{book.fine}</p>
@@ -103,16 +106,17 @@ const MyBooks = () => {
       {activeTab === 'browse' && (
         <>
           <div className="card mb-4">
-            <input type="text" placeholder="🔍 Search books..."
+            <input type="text" aria-label="Search books" placeholder="Search by title or author"
               value={search} onChange={(e) => setSearch(e.target.value)}
               className="input-field max-w-md" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {!loading && !filtered.length && <p className="card erp-muted">{search ? "No books match your search." : "The catalogue is empty."}</p>}
             {filtered.map(book => (
               <div key={book._id} className="card hover:shadow-xl transition-shadow">
                 <div className="flex items-start gap-3">
                   <div className="p-3 bg-blue-50 rounded-lg">
-                    <span className="text-3xl">📖</span>
+                    <PortalIcon size={18}/>
                   </div>
                   <div className="flex-1">
                     <h3 className="font-bold line-clamp-1">{book.title}</h3>

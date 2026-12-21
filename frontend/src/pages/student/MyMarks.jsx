@@ -1,3 +1,6 @@
+import PendingRows from '../../components/PendingRows';
+import EmptyArt from '../../components/EmptyArt';
+import { GraduationCap as PortalIcon } from 'lucide-react';
 import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -80,7 +83,7 @@ const MyMarks = () => {
           disabled={results.length === 0}
           className="btn-primary flex items-center gap-2 disabled:opacity-50"
         >
-          📄 Download Report Card (PDF)
+          Download Report Card (PDF)
         </button>
 
       </div>
@@ -104,7 +107,7 @@ const MyMarks = () => {
           <div className="text-right">
 
             <p className="text-5xl font-bold">
-              {summary.overallPercentage || 0}%
+              {summary.total ? summary.overallPercentage + "%" : "—"}
             </p>
 
             <p className="text-sm opacity-90">
@@ -174,22 +177,18 @@ const MyMarks = () => {
       <div className="card">
 
         <h3 className="text-lg font-semibold text-gray-800 mb-4">
-          📊 Exam Results
+          Exam Results
         </h3>
 
         {loading ? (
 
-          <p className="text-center py-8">
-            Loading...
-          </p>
+          <PendingRows/>
 
         ) : results.length === 0 ? (
 
           <div className="text-center py-12">
 
-            <p className="text-5xl mb-4">
-              📝
-            </p>
+            <EmptyArt><PortalIcon size={18}/></EmptyArt>
 
             <p className="text-gray-500">
               No exam results yet
