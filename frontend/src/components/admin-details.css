@@ -44,3 +44,42 @@
   .erp-charts .erp-panel-title h2 {font-size:15px}
   .erp-charts .erp-panel-title {gap:4px}
 }
+
+.erp-shell .erp-art {position:relative;display:inline-grid;place-items:center;width:114px;height:74px;color:var(--muted);font-size:16px}
+.erp-shell .erp-art>svg:first-child {width:114px;height:74px;color:color-mix(in srgb,var(--muted) 55%,var(--panel))}
+.erp-shell .erp-art>svg:last-child {position:absolute;top:24px;width:24px;height:24px;margin:0;color:var(--accent);stroke-width:1.65}
+.erp-shell .erp-empty:has(.erp-art) {padding:14px 0;gap:8px}
+.erp-shell .card.text-center:has(.erp-art) {padding-block:clamp(30px,6vh,64px)}
+.erp-content .erp-art+p {font-size:15px;font-weight:550}
+.erp-loading {width:100%}
+.erp-loading i {display:block;background:var(--hover);height:13px;border-radius:6px}
+.erp-placeholder>div {display:grid;grid-template-columns:32px minmax(0,1fr) 22%;align-items:center;gap:14px;padding:14px 0}
+.erp-placeholder>div+div {border-top:1px solid var(--edge)}
+.erp-placeholder i:first-child {height:32px;border-radius:50%}
+.erp-placeholder i:nth-child(2) {width:67%}
+.erp-placeholder>div:nth-child(even) i:nth-child(2) {width:49%}
+.erp-loading .erp-metrics i:first-child {width:75%}
+.erp-loading .erp-metrics i+i {width:38%;height:30px;margin-top:18px}
+@media(prefers-reduced-motion:no-preference) {
+  .erp-loading i {animation:erp-pulse 1.35s ease-in-out infinite alternate}
+  .erp-shell>dialog.erp-decision[open] {animation:erp-enter .16s ease-out}
+}
+@keyframes erp-pulse {from{opacity:.45}to{opacity:1}}
+.erp-shell dialog.erp-decision {width:min(410px,92vw);max-width:92vw;height:fit-content;max-height:90dvh;margin:auto;padding:clamp(18px,5vw,25px);border:1px solid var(--edge);border-radius:20px;box-shadow:0 22px 80px #0002}
+.erp-leave-filter {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:610px) {
+  .erp-leave-filter {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .erp-leave-filter button {min-height:42px;padding-inline:4px}
+}
+.erp-decision form>span {display:grid;width:42px;height:42px;place-items:center;border-radius:13px;background:var(--mint);color:var(--accent)}
+.erp-decision form>span.erp-danger {background:var(--rose);color:var(--danger)}
+.erp-decision h2 {font-size:21px;font-weight:650;letter-spacing:-.035em;margin:14px 0 5px}
+.erp-decision p {color:var(--muted);line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.erp-decision label {display:block;margin-top:16px}
+.erp-decision textarea {display:block;font-size:16px;margin-top:6px;width:100%;background:var(--low);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:9px}
+.erp-decision form>div {display:flex;justify-content:flex-end;gap:10px;margin-top:24px;flex-wrap:wrap}
+.erp-decision button {border-radius:10px;font-size:13px;font-weight:600;padding:11px 16px;min-height:44px;border:1px solid var(--edge)}
+.erp-decision button:hover {background:var(--low)}
+.erp-decision button[type=submit] {background:var(--ink);color:var(--panel);border:0}
+.erp-decision button.erp-danger {background:#ad3837;color:white}
+.erp-decision button[type=submit]:hover {opacity:.9}

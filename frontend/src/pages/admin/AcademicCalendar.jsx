@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -131,7 +134,7 @@ const AcademicCalendar = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this holiday?')) return;
+    if (!await decide('Delete this holiday?', 'Delete holiday', 'danger')) return;
     try {
       await API.delete(`/holidays/${id}`);
       toast.success('Deleted');
@@ -266,10 +269,10 @@ const AcademicCalendar = () => {
           </h3>
 
           {loading ? (
-            <p className="text-center py-8 text-slate-500">Loading...</p>
+            <PendingRows compact/>
           ) : holidays.length === 0 ? (
             <div className="text-center py-12">
-              <CalendarIcon className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+              <EmptyArt><CalendarIcon/></EmptyArt>
               <p className="text-sm text-slate-500">No holidays this month</p>
               <button onClick={() => { resetForm(); setShowModal(true); }} 
                 className="text-sm text-indigo-600 hover:underline mt-2">

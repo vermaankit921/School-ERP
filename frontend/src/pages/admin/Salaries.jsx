@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { CheckCircle as UiCheckCircle, IndianRupee as UiIndianRupee, Plus as UiPlus, TrendingDown as UiTrendingDown, Wallet as UiWallet } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -59,7 +62,7 @@ const Salaries = () => {
   };
 
   const handlePay = async (id) => {
-    if (!window.confirm('Mark as paid?')) return;
+    if (!await decide('Mark this salary as paid?', 'Mark as paid')) return;
     try {
       await API.put(`/salary/${id}`, { status: 'paid', paymentMethod: 'bank_transfer' });
       toast.success('Marked as paid!');
@@ -110,10 +113,10 @@ const Salaries = () => {
         </button>
       </div>
 
-      {loading ? <div className="card text-center py-8">Loading...</div> :
+      {loading ? <PendingRows/> :
        salaries.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiWallet className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiWallet className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">No salary records</p>
         </div>
       ) : (

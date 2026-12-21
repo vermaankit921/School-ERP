@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { BarChart3 as UiBarChart3, Calendar as UiCalendar, Clock as UiClock, FileText as UiFileText, Plus as UiPlus, Save as UiSave, School as UiSchool, Trash2 as UiTrash2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -123,7 +126,7 @@ const Exams = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this exam and all results?')) return;
+    if (!await decide('Delete this exam and all results?', 'Delete exam', 'danger')) return;
     try {
       await API.delete(`/exams/${id}`);
       toast.success('Exam deleted');
@@ -151,10 +154,10 @@ const Exams = () => {
       </div>
 
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : exams.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiFileText className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiFileText className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500 text-lg">No exams scheduled</p>
           <p className="text-gray-400 text-sm mt-2">Click "Schedule New Exam" to create one</p>
         </div>

@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, XCircle as UiXCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -28,9 +31,9 @@ const AllLeaves = () => {
   const handleAction = async (id, status) => {
     let rejectionReason = '';
     if (status === 'rejected') {
-      rejectionReason = prompt('Reason for rejection:');
+      rejectionReason = await decide('Give a reason for declining this request.', 'Reject leave', 'reason');
       if (!rejectionReason) return;
-    }
+    } else if (!await decide('Approve this leave request?', 'Approve leave')) return;
     try {
       await API.put(`/leaves/${id}/status`, { status, rejectionReason });
       toast.success(`Leave ${status}!`);
@@ -53,9 +56,9 @@ const AllLeaves = () => {
       <Navbar title="Leave Applications" subtitle="Manage all leave requests" />
 
       <div className="card mb-4 p-2">
-        <div className="flex gap-2">
+        <div className="erp-leave-filter">
           {['all', 'pending', 'approved', 'rejected'].map(s => (
-            <button key={s} onClick={() => setFilter(s)}
+            <button key={s} aria-pressed={s===filter} onClick={() => setFilter(s)}
               className={`flex-1 px-4 py-2 rounded-lg capitalize font-medium ${
                 filter === s ? 'bg-blue-500 text-white' : 'text-gray-600 hover:bg-gray-100'
               }`}>
@@ -65,11 +68,11 @@ const AllLeaves = () => {
         </div>
       </div>
 
-      {loading ? <div className="card text-center py-8">Loading...</div> :
+      {loading ? <PendingRows/> :
        filtered.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiClipboardList className="erp-icon" aria-hidden="true"/></p>
-          <p className="text-gray-500">No leaves</p>
+          <EmptyArt><UiClipboardList className="erp-icon" aria-hidden="true"/></EmptyArt>
+          <p className="text-gray-500">No leave requests</p>
         </div>
       ) : (
         <div className="space-y-3">

@@ -1,5 +1,6 @@
 import { BarChart3 as UiBarChart3, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, Download as UiDownload, FileText as UiFileText, Folder as UiFolder, GraduationCap as UiGraduationCap, School as UiSchool, Upload as UiUpload, User as UiUser, Users as UiUsers, XCircle as UiXCircle } from 'lucide-react';
 import { useState } from 'react';
+import { decide } from '../../components/decision';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
@@ -32,6 +33,7 @@ const BulkImport = () => {
       return;
     }
 
+    if (!await decide('Import '+activeTab+' from '+file.name+'? This will create school records.', 'Import records')) return;
     setUploading(true);
     setResults(null);
 

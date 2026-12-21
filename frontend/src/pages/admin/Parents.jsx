@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { BarChart3 as UiBarChart3, Briefcase as UiBriefcase, CheckCircle as UiCheckCircle, Info as UiInfo, Lightbulb as UiLightbulb, Link2 as UiLink2, Mail as UiMail, Phone as UiPhone, Plus as UiPlus, Search as UiSearch, Trash2 as UiTrash2, Users as UiUsers, XCircle as UiXCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -61,7 +64,7 @@ const Parents = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this parent? This cannot be undone!')) return;
+    if (!await decide('Delete this parent? This cannot be undone!', 'Delete parent', 'danger')) return;
     try {
       await API.delete(`/parents/${id}`);
       toast.success('Parent deleted');
@@ -112,10 +115,10 @@ const Parents = () => {
       </div>
 
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : filtered.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiUsers className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiUsers className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">No parents found</p>
         </div>
       ) : (
@@ -286,7 +289,7 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
   };
 
   const handleUnlinkChild = async (childId) => {
-    if (!window.confirm('Unlink this child from parent?')) return;
+    if (!await decide('Unlink this child from parent?', 'Unlink child', 'danger')) return;
     try {
       await API.post(`/parents/${parent._id}/unlink-child`, { childId });
       toast.success('Child unlinked');
@@ -442,12 +445,12 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
           <div className="text-center py-12 bg-gray-50 rounded-lg">
             {students.length - linkedIds.length === 0 ? (
               <>
-                <p className="text-5xl mb-3"><UiCheckCircle className="erp-icon" aria-hidden="true"/></p>
+                <EmptyArt><UiCheckCircle className="erp-icon" aria-hidden="true"/></EmptyArt>
                 <p className="text-gray-700 font-medium">All students are linked!</p>
               </>
             ) : (
               <>
-                <p className="text-5xl mb-3"><UiSearch className="erp-icon" aria-hidden="true"/></p>
+                <EmptyArt><UiSearch className="erp-icon" aria-hidden="true"/></EmptyArt>
                 <p className="text-gray-700 font-medium">No students match your filters</p>
                 <button onClick={clearFilters} className="mt-3 text-blue-600 hover:underline text-sm">
                   Clear all filters

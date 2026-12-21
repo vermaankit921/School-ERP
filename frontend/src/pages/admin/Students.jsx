@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import AccountDialog from '../../components/AccountDialog';
 import { CreditCard as UiCreditCard, GraduationCap as UiGraduationCap, Plus as UiPlus } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -93,9 +96,7 @@ const Students = () => {
   ) => {
 
     if (
-      !window.confirm(
-        'Are you sure you want to delete this student?'
-      )
+      !await decide('Delete the student record for ' + (students.find(row=>row._id===id)?.user?.name || 'this student') + '?', 'Delete student', 'danger')
     )
       return;
 
@@ -170,7 +171,7 @@ const Students = () => {
             {/* Generate All ID Cards */}
 
             <button
-              onClick={() => {
+              onClick={async () => {
 
                 if (
                   filteredStudents.length ===
@@ -183,9 +184,7 @@ const Students = () => {
                 }
 
                 if (
-                  window.confirm(
-                    `Generate ID cards for ${filteredStudents.length} students?`
-                  )
+                  await decide(`Generate ID cards for ${filteredStudents.length} students?`, 'Generate ID cards')
                 ) {
 
                   const data =
@@ -308,7 +307,7 @@ const Students = () => {
                     className="text-center py-8 text-gray-500"
                   >
 
-                    Loading...
+                    <PendingRows compact/>
 
                   </td>
 
@@ -324,11 +323,7 @@ const Students = () => {
                     className="text-center py-16"
                   >
 
-                    <p className="text-5xl mb-4">
-
-                      <UiGraduationCap className="erp-icon" aria-hidden="true"/>
-
-                    </p>
+                    <EmptyArt><UiGraduationCap className="erp-icon" aria-hidden="true"/></EmptyArt>
 
                     <p className="text-gray-500">
 
@@ -338,8 +333,7 @@ const Students = () => {
 
                     <p className="text-gray-400 text-sm mt-1">
 
-                      Click "Add Student"
-                      to create one
+                      {search ? 'Try a different name or enrolment number.' : 'Use Add Student to create a record.'}
 
                     </p>
 

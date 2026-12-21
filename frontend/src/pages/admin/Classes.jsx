@@ -1,3 +1,5 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
 import { Plus as UiPlus, School as UiSchool } from 'lucide-react';
 import { academicSession } from '../../utils/academicSession';
 import { useState, useEffect } from 'react';
@@ -66,10 +68,10 @@ const Classes = () => {
       </div>
 
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : classes.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-5xl mb-4"><UiSchool className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiSchool className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500 text-lg">No classes yet</p>
           <p className="text-gray-400 text-sm mt-2">Click "Add Class" to create your first class</p>
         </div>

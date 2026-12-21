@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { Bus as UiBus, Clock as UiClock, GraduationCap as UiGraduationCap, IndianRupee as UiIndianRupee, MapPin as UiMapPin, Phone as UiPhone, Plus as UiPlus, Trash2 as UiTrash2, User as UiUser, Users as UiUsers } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -88,7 +91,7 @@ const Transport = () => {
   };
 
   const handleRemoveStudent = async (busId, studentId) => {
-    if (!window.confirm('Remove student from bus?')) return;
+    if (!await decide('Remove student from bus?', 'Remove student', 'danger')) return;
     try {
       await API.post(`/transport/${busId}/remove`, { studentId });
       toast.success('Removed');
@@ -97,7 +100,7 @@ const Transport = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this bus?')) return;
+    if (!await decide('Delete this bus?', 'Delete bus', 'danger')) return;
     try {
       await API.delete(`/transport/${id}`);
       toast.success('Deleted');
@@ -115,10 +118,10 @@ const Transport = () => {
         </button>
       </div>
 
-      {loading ? <div className="card text-center py-8">Loading...</div> :
+      {loading ? <PendingRows/> :
        buses.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiBus className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiBus className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">No buses yet</p>
         </div>
       ) : (

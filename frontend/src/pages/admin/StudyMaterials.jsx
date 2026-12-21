@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { BarChart3 as UiBarChart3, BookOpen as UiBookOpen, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, Download as UiDownload, Eye as UiEye, FileText as UiFileText, Folder as UiFolder, Link2 as UiLink2, Plus as UiPlus, Save as UiSave, School as UiSchool, Trash2 as UiTrash2, User as UiUser, Video as UiVideo } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -86,7 +89,7 @@ const StudyMaterials = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this material?')) return;
+    if (!await decide('Delete this material?', 'Delete material', 'danger')) return;
     try {
       await API.delete(`/materials/${id}`);
       toast.success('Deleted');
@@ -201,10 +204,10 @@ const handleView = (material) => {
       </div>
 
       {/* Materials Grid */}
-      {loading ? <div className="card text-center py-8">Loading...</div> :
+      {loading ? <PendingRows/> :
        materials.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiBookOpen className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiBookOpen className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">No materials uploaded yet</p>
         </div>
       ) : (

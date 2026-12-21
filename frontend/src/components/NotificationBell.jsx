@@ -1,3 +1,5 @@
+import { decide } from './decision';
+import EmptyArt from './EmptyArt';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../api/axios';
@@ -73,7 +75,7 @@ const NotificationBell = () => {
   };
 
   const deleteAll = async () => {
-    if (!window.confirm('Delete all notifications?')) return;
+    if (!await decide('Delete all notifications?', 'Delete all notifications', 'danger')) return;
     try {
       await API.delete('/notifications/all');
       setNotifications([]);
@@ -131,7 +133,7 @@ const NotificationBell = () => {
           <div className="flex-1 overflow-y-auto">
             {notifications.length === 0 ? (
               <div className="p-12 text-center">
-                <Bell className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                <EmptyArt><Bell className="w-12 h-12 text-slate-300 mx-auto mb-3"/></EmptyArt>
                 <p className="text-sm text-slate-500 dark:text-slate-400">No notifications yet</p>
               </div>
             ) : (

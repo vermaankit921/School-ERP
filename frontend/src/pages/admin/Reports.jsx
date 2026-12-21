@@ -1,3 +1,4 @@
+import PendingRows from '../../components/PendingRows';
 import { IndianRupee as UiIndianRupee, School as UiSchool, Users as UiUsers } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -88,7 +89,7 @@ const Reports = () => {
     <Layout>
       <Navbar title="Reports & Analytics" subtitle="Comprehensive school analytics" />
 
-      {failed ? <p className="erp-warning" role="alert">Reports could not load. Refresh to try again.</p> : loading ? <div className="card text-center py-8">Loading...</div> : (
+      {failed ? <p className="erp-warning" role="alert">Reports could not load. Refresh to try again.</p> : loading ? <PendingRows/> : (
         <>
           {/* Key Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">

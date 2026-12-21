@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import AccountDialog from '../../components/AccountDialog';
 import { CreditCard as UiCreditCard, Plus as UiPlus, Trash2 as UiTrash2, User as UiUser } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -66,9 +69,7 @@ const Teachers = () => {
     async (id) => {
 
       if (
-        !window.confirm(
-          'Delete this teacher?'
-        )
+        !await decide('Delete the teacher record for ' + (teachers.find(row=>row._id===id)?.user?.name || 'this teacher') + '?', 'Delete teacher', 'danger')
       )
         return;
 
@@ -156,22 +157,14 @@ const Teachers = () => {
 
       {loading ? (
 
-        <div className="card text-center py-8">
-
-          Loading...
-
-        </div>
+        <PendingRows/>
 
       ) : filtered.length ===
         0 ? (
 
         <div className="card text-center py-16">
 
-          <p className="text-5xl mb-4">
-
-            <UiUser className="erp-icon" aria-hidden="true"/>
-
-          </p>
+          <EmptyArt><UiUser className="erp-icon" aria-hidden="true"/></EmptyArt>
 
           <p className="text-gray-500">
 

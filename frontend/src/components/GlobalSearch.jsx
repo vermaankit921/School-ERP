@@ -1,3 +1,5 @@
+import EmptyArt from './EmptyArt';
+import PendingRows from './PendingRows';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../api/axios';
@@ -121,10 +123,10 @@ const GlobalSearch = () => {
                   <p className="text-sm text-zinc-500">Type at least 2 characters</p>
                 </div>
               ) : loading ? (
-                <div className="py-12 text-center text-sm text-zinc-500">Searching...</div>
+                <PendingRows compact/>
               ) : totalResults === 0 ? (
                 <div className="py-12 text-center">
-                  <p className="text-sm text-zinc-500">No results for “{query}”</p>
+                  <EmptyArt><Search/></EmptyArt><p className="text-sm text-zinc-500">No results for “{query}”</p>
                 </div>
               ) : (
                 <>

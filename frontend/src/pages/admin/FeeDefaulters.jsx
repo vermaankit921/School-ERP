@@ -1,3 +1,5 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -204,10 +206,10 @@ const FeeDefaulters = () => {
 
       {/* Table */}
       {loading ? (
-        <div className="card text-center py-12">Loading...</div>
+        <PendingRows/>
       ) : filteredDefaulters.length === 0 ? (
         <div className="card text-center py-12">
-          <AlertTriangle className="w-16 h-16 text-slate-300 mx-auto mb-3" />
+          <EmptyArt><AlertTriangle/></EmptyArt>
           <p className="text-slate-500">No fee defaulters found</p>
         </div>
       ) : (

@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, IndianRupee as UiIndianRupee, Plus as UiPlus, Trash2 as UiTrash2 } from 'lucide-react';
 import { academicSession } from '../../utils/academicSession';
 import { useState, useEffect } from 'react';
@@ -45,7 +48,7 @@ const Fees = () => {
   };
 
   const handleMarkPaid = async (feeId) => {
-    if (!window.confirm('Mark this fee as paid?')) return;
+    if (!await decide('Mark this fee as paid?', 'Mark as paid')) return;
     try {
       await API.put(`/fees/${feeId}`, {
         status: 'paid',
@@ -72,7 +75,7 @@ const Fees = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this fee record?')) return;
+    if (!await decide('Delete this fee record?', 'Delete fee', 'danger')) return;
     try {
       await API.delete(`/fees/${id}`);
       toast.success('Fee deleted');
@@ -133,10 +136,10 @@ const Fees = () => {
 
       {/* Fees Table */}
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : fees.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiIndianRupee className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiIndianRupee className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">No fee records found</p>
         </div>
       ) : (

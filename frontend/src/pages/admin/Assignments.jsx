@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { BarChart3 as UiBarChart3, Calendar as UiCalendar, ClipboardList as UiClipboardList, Download as UiDownload, FileText as UiFileText, Inbox as UiInbox, Plus as UiPlus, Save as UiSave, School as UiSchool, Trash2 as UiTrash2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -56,7 +59,7 @@ const Assignments = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this assignment?')) return;
+    if (!await decide('Delete this assignment?', 'Delete assignment', 'danger')) return;
     try {
       await API.delete(`/assignments/${id}`);
       toast.success('Deleted');
@@ -104,10 +107,10 @@ const Assignments = () => {
       </div>
 
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : assignments.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiClipboardList className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiClipboardList className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">No assignments yet</p>
         </div>
       ) : (
@@ -223,7 +226,7 @@ const Assignments = () => {
 
             {selectedAssignment.submissions?.length === 0 ? (
               <div className="text-center py-12">
-                <p className="text-5xl mb-4"><UiInbox className="erp-icon" aria-hidden="true"/></p>
+                <EmptyArt><UiInbox className="erp-icon" aria-hidden="true"/></EmptyArt>
                 <p className="text-gray-500">No submissions yet</p>
               </div>
             ) : (

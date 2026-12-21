@@ -1,3 +1,6 @@
+import EmptyArt from '../components/EmptyArt';
+import PendingRows from '../components/PendingRows';
+import { decide } from '../components/decision';
 import { Megaphone, Plus, Trash2, User, Calendar } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
@@ -48,7 +51,7 @@ const Notices = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this notice?')) return;
+    if (!await decide('Delete this notice?', 'Delete notice', 'danger')) return;
     try {
       await API.delete(`/notices/${id}`);
       toast.success('Notice deleted');
@@ -85,10 +88,10 @@ const Notices = () => {
       )}
 
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        adminView ? <PendingRows/> : <div className="card text-center py-8">Loading...</div>
       ) : notices.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">{adminView ? <Megaphone className="erp-icon"/> : '📢'}</p>
+          <p className="text-6xl mb-4">{adminView ? <EmptyArt><Megaphone/></EmptyArt> : '📢'}</p>
           <p className="text-gray-500">No notices yet</p>
         </div>
       ) : (

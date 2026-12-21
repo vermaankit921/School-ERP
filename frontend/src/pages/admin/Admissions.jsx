@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -81,6 +84,8 @@ const Admissions = () => {
   };
 
   const handleReview = async () => {
+    if (reviewData.status !== selectedAdmission.status &&
+        !await decide('Change the application for '+selectedAdmission.studentName+' to '+reviewData.status.replace('_',' ')+'?', 'Update status', reviewData.status==='rejected'?'danger':'confirm')) return;
     try {
       await API.put(`/admissions/${selectedAdmission._id}/status`, reviewData);
       toast.success(`Application updated to ${reviewData.status.replace('_', ' ')}!`);
@@ -92,11 +97,11 @@ const Admissions = () => {
   };
 
   const handleConvertToStudent = async () => {
-    if (!window.confirm('Create student account from this admission?')) return;
+    if (!await decide('Create student account from this admission?', 'Create student account')) return;
     try {
       const res = await API.post(`/admissions/${selectedAdmission._id}/convert`);
       toast.success('Student account created successfully!');
-      alert(`Student created!\n\nEmail: ${res.data.data.loginCredentials.email}\nPassword: ${res.data.data.loginCredentials.password}\nEnrollment: ${res.data.data.loginCredentials.enrollmentNumber}\n\nPlease save these credentials securely.`);
+      await decide(`Student created!\n\nEmail: ${res.data.data.loginCredentials.email}\nPassword: ${res.data.data.loginCredentials.password}\nEnrollment: ${res.data.data.loginCredentials.enrollmentNumber}\n\nPlease save these credentials securely.`, 'Done', 'info');
       setShowDetailModal(false);
       fetchAdmissions();
     } catch (e) {
@@ -105,7 +110,7 @@ const Admissions = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this application? This action cannot be undone.')) return;
+    if (!await decide('Are you sure you want to delete this application? This action cannot be undone.', 'Delete application', 'danger')) return;
     try {
       await API.delete(`/admissions/${id}`);
       toast.success('Application deleted');
@@ -181,15 +186,10 @@ const Admissions = () => {
         {/* Data Table */}
         <div className="overflow-x-auto flex-1">
           {loading ? (
-            <div className="flex flex-col items-center justify-center h-64 text-zinc-500">
-              <div className="w-6 h-6 border-2 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
-              <p className="text-sm">Loading applications...</p>
-            </div>
+            <PendingRows compact/>
           ) : admissions.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 text-center">
-              <div className="w-12 h-12 rounded-full bg-white/[0.05] flex items-center justify-center mb-3">
-                <FileText className="w-6 h-6 text-zinc-600" />
-              </div>
+              <EmptyArt><FileText/></EmptyArt>
               <p className="text-sm font-medium text-zinc-300">No applications found</p>
               <p className="text-xs text-zinc-500 mt-1">Try adjusting your search or filters.</p>
             </div>

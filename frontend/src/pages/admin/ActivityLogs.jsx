@@ -1,3 +1,5 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
 import { BookOpen as UiBookOpen, Bus as UiBus, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, FileText as UiFileText, GraduationCap as UiGraduationCap, IndianRupee as UiIndianRupee, Lock as UiLock, Megaphone as UiMegaphone, School as UiSchool, User as UiUser, Users as UiUsers, Wallet as UiWallet } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -114,10 +116,10 @@ const ActivityLogs = () => {
 
       {/* Logs */}
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : filtered.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiClipboardList className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiClipboardList className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">No activity logs found</p>
         </div>
       ) : (

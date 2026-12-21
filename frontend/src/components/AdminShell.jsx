@@ -11,6 +11,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useSocket } from '../context/SocketContext';
 import GlobalSearch from './GlobalSearch';
 import NotificationBell from './NotificationBell';
+import DecisionDialog from './DecisionDialog';
 import './admin-shell.css';
 import './admin-details.css';
 
@@ -80,6 +81,7 @@ export default function AdminShell({children}) {
   const group = sections.find(([,items])=>items.some(([slug])=>pathname==='/admin/'+slug));
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[pathname]);
   return <div className="erp-shell" data-compact={compact}>
+    <DecisionDialog/>
     <aside id="admin-rail" className="erp-rail"><Navigation/></aside>
     <dialog ref={drawer} aria-label="Admin menu" onClick={e=>{if(e.target===drawer.current) drawer.current.close();}}>
       <div className="erp-rail"><Navigation close={()=>drawer.current.close()}/></div>

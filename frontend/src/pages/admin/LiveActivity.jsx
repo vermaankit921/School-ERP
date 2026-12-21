@@ -1,3 +1,4 @@
+import EmptyArt from '../../components/EmptyArt';
 import { Activity as UiActivity, Inbox as UiInbox, Moon as UiMoon, Users as UiUsers } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -121,7 +122,7 @@ const LiveActivity = () => {
           
           {onlineUsersList.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
-              <p className="text-4xl mb-2"><UiMoon className="erp-icon" aria-hidden="true"/></p>
+              <EmptyArt><UiMoon className="erp-icon" aria-hidden="true"/></EmptyArt>
               <p>No users currently online</p>
             </div>
           ) : (
@@ -153,7 +154,7 @@ const LiveActivity = () => {
           
           {recentActivities.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
-              <p className="text-4xl mb-2"><UiInbox className="erp-icon" aria-hidden="true"/></p>
+              <EmptyArt><UiInbox className="erp-icon" aria-hidden="true"/></EmptyArt>
               <p>Waiting for activities...</p>
               <p className="text-xs mt-2">Real-time events will appear here</p>
             </div>

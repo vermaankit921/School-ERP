@@ -1,3 +1,5 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
 import { Calendar as UiCalendar, Save as UiSave } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -108,9 +110,9 @@ const Timetable = () => {
         </select>
       </div>
 
-      {!selectedClass ? (
+      {loading ? <PendingRows/> : !selectedClass ? (
         <div className="card text-center py-16">
-          <p className="text-5xl mb-4"><UiCalendar className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiCalendar className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">Select a class to create timetable</p>
         </div>
       ) : (

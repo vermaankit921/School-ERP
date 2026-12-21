@@ -1,3 +1,5 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
 import { ClipboardList as UiClipboardList, FileBadge as UiFileBadge, FileText as UiFileText, GraduationCap as UiGraduationCap, IndianRupee as UiIndianRupee, RefreshCw as UiRefreshCw, Star as UiStar } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -168,10 +170,10 @@ const Certificates = () => {
       </div>
 
       {/* Students List */}
-      {loading ? <div className="card text-center py-8">Loading...</div> :
+      {loading ? <PendingRows/> :
        filteredStudents.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiGraduationCap className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiGraduationCap className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">No students found</p>
         </div>
       ) : (

@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { AlertTriangle as UiAlertTriangle, BookOpen as UiBookOpen, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, XCircle as UiXCircle } from 'lucide-react';
 import { academicSession } from '../../utils/academicSession';
 import { useState, useEffect } from 'react';
@@ -78,7 +81,7 @@ const Promotion = () => {
     const actionText = filterAction === 'promote' ? 'promote' : 
                        filterAction === 'fail' ? 'mark as failed' : 'graduate';
     
-    if (!window.confirm(`Are you sure you want to ${actionText} ${selectedStudents.length} students? This cannot be undone!`)) {
+    if (!await decide(`Are you sure you want to ${actionText} ${selectedStudents.length} students? This cannot be undone!`, 'Confirm changes', 'danger')) {
       return;
     }
 
@@ -100,7 +103,7 @@ const Promotion = () => {
       if (promoted.length > 0) message += `✅ Promoted: ${promoted.length}\n`;
       if (failed.length > 0) message += `❌ Held back: ${failed.length}\n`;
       if (errors.length > 0) message += `⚠️ Errors: ${errors.length}\n`;
-      alert(message);
+      await decide(message, 'Done', 'info');
 
       // Refresh
       setPreview(null);
@@ -318,9 +321,10 @@ const Promotion = () => {
         </>
       )}
 
+      {loading && <PendingRows/>}
       {!preview && !loading && (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiBookOpen className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiBookOpen className="erp-icon" aria-hidden="true"/></EmptyArt>
           <h3 className="text-xl font-bold">Select Classes to Begin</h3>
           <p className="text-gray-500 mt-2">Choose source and target classes to preview students for promotion</p>
         </div>

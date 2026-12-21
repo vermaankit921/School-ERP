@@ -1,3 +1,5 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
 import { BarChart3 as UiBarChart3, BookOpen as UiBookOpen, Calendar as UiCalendar, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, Clock as UiClock, Inbox as UiInbox, Info as UiInfo, TrendingUp as UiTrendingUp, Users as UiUsers, XCircle as UiXCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -149,12 +151,12 @@ const Attendance = () => {
 
       {!selectedClass ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiBarChart3 className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiBarChart3 className="erp-icon" aria-hidden="true"/></EmptyArt>
           <h3 className="text-xl font-bold text-gray-800">Select a Class</h3>
           <p className="text-gray-500 mt-2">Choose a class to view attendance</p>
         </div>
       ) : loading ? (
-        <div className="card text-center py-16">Loading...</div>
+        <PendingRows/>
       ) : activeTab === 'daily' ? (
         <>
           {/* Daily Stats */}
@@ -222,7 +224,7 @@ const Attendance = () => {
                 </div>
               ) : (
                 <div className="card text-center py-12 mb-6">
-                  <p className="text-5xl mb-3"><UiInbox className="erp-icon" aria-hidden="true"/></p>
+                  <EmptyArt><UiInbox className="erp-icon" aria-hidden="true"/></EmptyArt>
                   <p className="text-gray-500">No attendance marked for this date</p>
                   <p className="text-sm text-gray-400 mt-1">Teachers can mark attendance from their panel</p>
                 </div>
@@ -280,7 +282,7 @@ const Attendance = () => {
 
           {allTimeReport.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-5xl mb-3"><UiInbox className="erp-icon" aria-hidden="true"/></p>
+              <EmptyArt><UiInbox className="erp-icon" aria-hidden="true"/></EmptyArt>
               <p className="text-gray-500">No students in this class</p>
             </div>
           ) : (

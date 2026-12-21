@@ -1,3 +1,6 @@
+import EmptyArt from '../../components/EmptyArt';
+import PendingRows from '../../components/PendingRows';
+import { decide } from '../../components/decision';
 import { BookOpen as UiBookOpen, MapPin as UiMapPin, Plus as UiPlus, Upload as UiUpload } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -71,7 +74,7 @@ const Library = () => {
   };
 
   const handleReturn = async (bookId, studentId) => {
-    if (!window.confirm('Return this book?')) return;
+    if (!await decide('Return this book?', 'Return book')) return;
     try {
       await API.post(`/books/${bookId}/return`, { studentId });
       toast.success('Book returned!');
@@ -106,10 +109,10 @@ const Library = () => {
       </div>
 
       {loading ? (
-        <div className="card text-center py-8">Loading...</div>
+        <PendingRows/>
       ) : filtered.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4"><UiBookOpen className="erp-icon" aria-hidden="true"/></p>
+          <EmptyArt><UiBookOpen className="erp-icon" aria-hidden="true"/></EmptyArt>
           <p className="text-gray-500">No books found</p>
         </div>
       ) : (
