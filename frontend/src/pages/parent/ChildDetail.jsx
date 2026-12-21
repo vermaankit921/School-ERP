@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '../../components/Layout';
@@ -138,7 +139,7 @@ const ChildDetail = () => {
           <div className="flex-1">
             <h2 className="text-4xl font-bold">{child.user?.name}</h2>
             <div className="flex gap-4 mt-2 text-sm opacity-90 flex-wrap">
-              <span>🎓 Class {child.class?.name || 'N/A'} - {child.section || 'N/A'}</span>
+              <span>🎓 {formatClass(child.class?.name, child.section)}</span>
               <span>🔢 Roll #{child.rollNumber}</span>
               <span>🆔 {child.enrollmentNumber}</span>
             </div>

@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { useState, useEffect } from 'react';
@@ -183,7 +184,7 @@ const FeeDefaulters = () => {
               className="input-field max-w-[200px]">
               <option value="">All Classes</option>
               {classes.map(c => (
-                <option key={c._id} value={c._id}>Class {c.name}-{c.section}</option>
+                <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>
               ))}
             </select>
             <select value={filterDays} onChange={(e) => setFilterDays(e.target.value)}
@@ -251,7 +252,7 @@ const FeeDefaulters = () => {
                       </div>
                     </td>
                     <td data-label="Class" className="px-4 py-4 text-sm">
-                      {d.student?.class?.name}-{d.student?.section}
+                      {formatClass(d.student?.class?.name, d.student?.section)}
                     </td>
                     <td data-label="Pending Fees" className="px-4 py-4">
                       <span className="text-sm font-medium">{d.fees.length} bills</span>

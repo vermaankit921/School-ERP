@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -130,7 +131,7 @@ const MyTimetable = () => {
                   <div className="flex items-center gap-4 mt-1 text-sm text-slate-500">
                     <span className="flex items-center gap-1">
                       <Users className="w-4 h-4" />
-                      Class {period.className}-{period.section}
+                      {formatClass(period.className, period.section)}
                     </span>
                     {period.room && (
                       <span className="flex items-center gap-1">

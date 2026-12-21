@@ -1,3 +1,4 @@
+import { formatClass, classNameOnly, sessionLabel } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { Plus as UiPlus, School as UiSchool } from 'lucide-react';
@@ -10,6 +11,8 @@ import toast from 'react-hot-toast';
 
 const Classes = () => {
   const [classes, setClasses] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({
@@ -25,11 +28,13 @@ const Classes = () => {
   }, []);
 
   const fetchClasses = async () => {
+    setLoading(true);
+    setFailed(false);
     try {
       const res = await API.get('/classes');
       setClasses(res.data.data || []);
-    } catch (error) {
-      toast.error('Failed to fetch classes');
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -37,8 +42,24 @@ const Classes = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (saving || failed || loading) return;
+    const section = formData.section.trim();
+    const name = classNameOnly(formData.name, section);
+    const academicYear = formData.academicYear.trim();
+    const maxStudents = Number(formData.maxStudents);
+    if (!name || !section || name.toUpperCase() === 'N/A') return toast.error('Enter a class name and section.');
+    if (sessionLabel(academicYear, academicSession()) === 'Check year') {
+      return toast.error('Enter consecutive years, for example ' + academicSession());
+    }
+    if (!Number.isSafeInteger(maxStudents) || maxStudents < 1) return toast.error('Enter a positive whole number for capacity.');
+    const label = formatClass(name, section);
+    if (classes.some(cls => cls.academicYear?.trim() === academicYear &&
+      formatClass(cls.name, cls.section).toLowerCase() === label.toLowerCase())) {
+      return toast.error(label + ' already exists for ' + academicYear);
+    }
+    setSaving(true);
     try {
-      await API.post('/classes', formData);
+      await API.post('/classes', { name, section, academicYear, maxStudents, room: formData.room.trim() });
       toast.success('Class created successfully!');
       setShowModal(false);
       fetchClasses();
@@ -51,6 +72,8 @@ const Classes = () => {
       });
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to create class');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -60,6 +83,7 @@ const Classes = () => {
 
       <div className="flex justify-end mb-4">
         <button
+          disabled={loading || failed || saving}
           onClick={() => setShowModal(true)}
           className="btn-primary flex items-center gap-2"
         >
@@ -69,6 +93,11 @@ const Classes = () => {
 
       {loading ? (
         <PendingRows/>
+      ) : failed ? (
+        <div role="alert" className="card text-center">
+          <p>Couldn’t load classes.</p>
+          <button className="btn-secondary mt-3" onClick={fetchClasses}>Try again</button>
+        </div>
       ) : classes.length === 0 ? (
         <div className="card text-center py-16">
           <EmptyArt><UiSchool className="erp-icon" aria-hidden="true"/></EmptyArt>
@@ -78,24 +107,24 @@ const Classes = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {classes.map((cls) => (
-            <div key={cls._id} className="card hover:shadow-md transition-shadow">
+            <div key={cls._id} className="card min-w-0 break-words">
               <div className="flex items-start justify-between mb-3">
                 <div className="p-3 bg-blue-50 rounded-lg">
                   <span className="text-2xl"><UiSchool className="erp-icon" aria-hidden="true"/></span>
                 </div>
-                <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                  Active
+                <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
+                  {sessionLabel(cls.academicYear, academicSession())}
                 </span>
               </div>
               <h3 className="text-lg font-bold text-gray-800">
-                Class {cls.name} - {cls.section}
+                {formatClass(cls.name, cls.section)}
               </h3>
               <p className="text-sm text-gray-500 mt-1">
                 Academic Year: {cls.academicYear}
               </p>
-              <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between text-sm">
-                <span className="text-gray-600">Max: {cls.maxStudents}</span>
-                <span className="text-gray-600">Room: {cls.room || 'N/A'}</span>
+              <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap gap-2 justify-between text-sm">
+                <span className="text-gray-600">Capacity: {cls.maxStudents ?? "—"}</span>
+                <span className="text-gray-600">Room: {cls.room?.trim() || '—'}</span>
               </div>
             </div>
           ))}
@@ -191,8 +220,8 @@ const Classes = () => {
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn-primary">
-                  Create Class
+                <button disabled={saving} type="submit" className="btn-primary">
+                  {saving ? 'Creating…' : 'Create Class'}
                 </button>
               </div>
             </form>

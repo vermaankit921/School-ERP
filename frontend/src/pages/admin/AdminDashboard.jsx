@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { useEffect, useState } from 'react';
@@ -20,7 +21,7 @@ const shortcuts = [
 const money = n => '₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 const date = value => new Date(value).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
 const latest = rows => [...rows].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
-const classLabel = row => [row.class?.name || 'Unassigned',row.section].filter(Boolean).join(' · ');
+const classLabel = row => formatClass(row.class?.name, row.section);
 
 function Panel({title,to,children}) {
   return <section className="card erp-panel">

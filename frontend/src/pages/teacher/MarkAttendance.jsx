@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -146,7 +147,7 @@ const MarkAttendance = () => {
             <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className="input-field">
               <option value="">-- Choose Class --</option>
               {classes.map(c => (
-                <option key={c._id} value={c._id}>{c.name} - {c.section}</option>
+                <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>
               ))}
             </select>
           </div>

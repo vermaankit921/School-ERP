@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
@@ -132,7 +133,7 @@ const Assignments = () => {
               <p className="text-xs text-gray-500 mt-2 line-clamp-2">{assignment.description}</p>
 
               <div className="mt-4 space-y-1 text-sm text-gray-600">
-                <p><UiSchool className="erp-icon" aria-hidden="true"/> Class {assignment.class?.name} - {assignment.class?.section}</p>
+                <p><UiSchool className="erp-icon" aria-hidden="true"/> {formatClass(assignment.class?.name, assignment.class?.section)}</p>
                 <p><UiCalendar className="erp-icon" aria-hidden="true"/> Due: {new Date(assignment.dueDate).toLocaleDateString()}</p>
                 <p><UiBarChart3 className="erp-icon" aria-hidden="true"/> Total: {assignment.totalMarks} marks</p>
                 <p><UiFileText className="erp-icon" aria-hidden="true"/> Submissions: {assignment.submissions?.length || 0}</p>
@@ -185,7 +186,7 @@ const Assignments = () => {
                     onChange={(e) => setFormData({...formData, class: e.target.value})}
                     className="input-field" required>
                     <option value="">Select</option>
-                    {classes.map(c => <option key={c._id} value={c._id}>Class {c.name} - {c.section}</option>)}
+                    {classes.map(c => <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>)}
                   </select>
                 </div>
               </div>

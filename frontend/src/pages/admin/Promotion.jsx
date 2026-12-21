@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
@@ -164,7 +165,7 @@ const Promotion = () => {
               className="input-field">
               <option value="">Select source class</option>
               {classes.map(c => (
-                <option key={c._id} value={c._id}>Class {c.name} - {c.section}</option>
+                <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>
               ))}
             </select>
           </div>
@@ -176,7 +177,7 @@ const Promotion = () => {
                 className="input-field">
                 <option value="">Select target class</option>
                 {classes.filter(c => c._id !== fromClass).map(c => (
-                  <option key={c._id} value={c._id}>Class {c.name} - {c.section}</option>
+                  <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>
                 ))}
               </select>
             </div>

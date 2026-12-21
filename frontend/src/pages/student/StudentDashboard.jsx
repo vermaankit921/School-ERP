@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../../components/Layout';
@@ -89,7 +90,7 @@ const StudentDashboard = () => {
     <Layout>
       <Navbar 
         title={`Welcome back, ${user?.name?.split(' ')[0] || 'Student'}`}
-        subtitle={`Class ${profile?.class?.name || 'N/A'} - Section ${profile?.section || 'A'} · Ready to learn today?`}
+        subtitle={`${formatClass(profile?.class?.name, profile?.section)} · Ready to learn today?`}
       />
 
       {/* Hero Welcome Card */}
@@ -120,7 +121,7 @@ const StudentDashboard = () => {
                 </div>
                 <h2 className="text-3xl font-bold text-white mb-1">{user?.name}</h2>
                 <p className="text-white/60 text-sm">
-                  Class {profile?.class?.name || 'N/A'} - {profile?.section || 'A'} · Roll #{profile?.rollNumber || 'N/A'}
+                  {formatClass(profile?.class?.name, profile?.section)} · Roll #{profile?.rollNumber || 'N/A'}
                 </p>
               </div>
             </div>

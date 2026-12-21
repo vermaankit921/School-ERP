@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { Calendar as UiCalendar, Save as UiSave } from 'lucide-react';
@@ -106,7 +107,7 @@ const Timetable = () => {
         <label className="block text-sm font-medium mb-2">Select Class</label>
         <select aria-label="Select Class" value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className="input-field max-w-md">
           <option value="">-- Choose Class --</option>
-          {classes.map(c => <option key={c._id} value={c._id}>Class {c.name} - {c.section}</option>)}
+          {classes.map(c => <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>)}
         </select>
       </div>
 

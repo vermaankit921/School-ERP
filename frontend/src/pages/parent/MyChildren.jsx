@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -149,7 +150,7 @@ const MyChildren = () => {
 
                     <p className="text-sm opacity-90 mt-1">
 
-                      Class {child.class?.name || 'N/A'}
+                      {formatClass(child.class?.name)}
                       {' '}
                       -
                       {' '}

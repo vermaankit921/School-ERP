@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { ClipboardList as UiClipboardList, FileBadge as UiFileBadge, FileText as UiFileText, GraduationCap as UiGraduationCap, IndianRupee as UiIndianRupee, RefreshCw as UiRefreshCw, Star as UiStar } from 'lucide-react';
@@ -198,7 +199,7 @@ const Certificates = () => {
                     </td>
                     <td data-label="Class" className="px-4 py-3">
                       <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                        {student.class?.name}-{student.section}
+                        {formatClass(student.class?.name, student.section)}
                       </span>
                     </td>
                     <td data-label="Certificates" className="px-4 py-3">

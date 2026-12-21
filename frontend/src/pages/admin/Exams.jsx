@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
@@ -177,7 +178,7 @@ const Exams = () => {
               <p className="text-sm text-purple-600 font-medium mt-1">{exam.subject}</p>
               
               <div className="mt-4 space-y-2 text-sm text-gray-600">
-                <p><UiSchool className="erp-icon" aria-hidden="true"/> Class {exam.class?.name} - {exam.class?.section}</p>
+                <p><UiSchool className="erp-icon" aria-hidden="true"/> {formatClass(exam.class?.name, exam.class?.section)}</p>
                 <p><UiCalendar className="erp-icon" aria-hidden="true"/> {new Date(exam.examDate).toLocaleDateString()}</p>
                 <p><UiClock className="erp-icon" aria-hidden="true"/> {exam.startTime} - {exam.endTime}</p>
                 <p><UiBarChart3 className="erp-icon" aria-hidden="true"/> Total: {exam.totalMarks} | Pass: {exam.passingMarks}</p>
@@ -236,7 +237,7 @@ const Exams = () => {
                   className="input-field" required>
                   <option value="">Select Class</option>
                   {classes.map(c => (
-                    <option key={c._id} value={c._id}>Class {c.name} - {c.section}</option>
+                    <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>
                   ))}
                 </select>
               </div>

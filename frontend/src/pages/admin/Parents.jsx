@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
@@ -152,7 +153,7 @@ const Parents = () => {
                     {parent.children.map(c => (
                       <div key={c._id} className="text-xs bg-white p-2 rounded flex justify-between items-center">
                         <span>{c.user?.name || 'Unknown'}</span>
-                        <span className="text-gray-500">Class {c.class?.name || 'N/A'}</span>
+                        <span className="text-gray-500">{formatClass(c.class?.name)}</span>
                       </div>
                     ))}
                   </div>
@@ -358,7 +359,7 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
                     <div className="min-w-0">
                       <p className="font-medium text-sm truncate">{child.user?.name}</p>
                       <p className="text-xs text-gray-500 truncate">
-                        Class {child.class?.name || 'N/A'} - {child.section} • Roll #{child.rollNumber}
+                        {formatClass(child.class?.name, child.section)} • Roll #{child.rollNumber}
                       </p>
                     </div>
                   </div>
@@ -404,7 +405,7 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
               className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
               <option value="">📚 All Classes</option>
               {uniqueClasses.map(c => (
-                <option key={c.id} value={c.id}>Class {c.name} - {c.section}</option>
+                <option key={c.id} value={c.id}>{formatClass(c.name, c.section)}</option>
               ))}
             </select>
 
@@ -476,7 +477,7 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
                     </div>
                     <div className="flex items-center gap-1 mt-1 flex-wrap">
                       <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
-                        Class {student.class?.name || 'N/A'} - {student.section}
+                        {formatClass(student.class?.name, student.section)}
                       </span>
                       <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full capitalize">
                         {student.gender}

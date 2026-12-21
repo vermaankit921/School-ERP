@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
@@ -163,7 +164,7 @@ const Fees = () => {
                     <td data-label="Receipt" className="px-4 py-3 text-xs font-mono text-gray-500">{fee.receiptNumber}</td>
                     <td data-label="Student" className="px-4 py-3">
                       <p className="font-medium text-gray-800">{fee.student?.user?.name || 'N/A'}</p>
-                      <p className="text-xs text-gray-500">Class {fee.student?.class?.name || 'N/A'}</p>
+                      <p className="text-xs text-gray-500">{formatClass(fee.student?.class?.name)}</p>
                     </td>
                     <td data-label="Type" className="px-4 py-3">
                       <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full capitalize">
@@ -218,7 +219,7 @@ const Fees = () => {
                   className="input-field" required>
                   <option value="">Select Class</option>
                   {classes.map(c => (
-                    <option key={c._id} value={c._id}>Class {c.name} - {c.section}</option>
+                    <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>
                   ))}
                 </select>
               </div>

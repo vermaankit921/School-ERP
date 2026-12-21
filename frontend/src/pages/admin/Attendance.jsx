@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { BarChart3 as UiBarChart3, BookOpen as UiBookOpen, Calendar as UiCalendar, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, Clock as UiClock, Inbox as UiInbox, Info as UiInfo, TrendingUp as UiTrendingUp, Users as UiUsers, XCircle as UiXCircle } from 'lucide-react';
@@ -111,7 +112,7 @@ const Attendance = () => {
             >
               <option value="">-- Choose Class --</option>
               {classes.map(c => (
-                <option key={c._id} value={c._id}>{c.name} - {c.section}</option>
+                <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>
               ))}
             </select>
           </div>

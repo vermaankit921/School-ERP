@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
@@ -173,7 +174,7 @@ const handleView = (material) => {
               className="input-field">
               <option value="">All Classes</option>
               {classes.map(c => (
-                <option key={c._id} value={c._id}>{c.name}-{c.section}</option>
+                <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>
               ))}
             </select>
           </div>
@@ -233,7 +234,7 @@ const handleView = (material) => {
 
               <div className="mt-3 space-y-1 text-xs text-gray-500">
                 {material.chapter && <p><UiBookOpen className="erp-icon" aria-hidden="true"/> Chapter: {material.chapter}</p>}
-                <p><UiSchool className="erp-icon" aria-hidden="true"/> Class: {material.class?.name}-{material.class?.section}</p>
+                <p><UiSchool className="erp-icon" aria-hidden="true"/> {formatClass(material.class?.name, material.class?.section)}</p>
                 <p><UiUser className="erp-icon" aria-hidden="true"/> By: {material.uploadedBy?.name}</p>
                 {material.fileSize && <p><UiSave className="erp-icon" aria-hidden="true"/> Size: {formatFileSize(material.fileSize)}</p>}
                 <p><UiDownload className="erp-icon" aria-hidden="true"/> Downloads: {material.downloads || 0}</p>
@@ -306,7 +307,7 @@ const handleView = (material) => {
                     className="input-field" required>
                     <option value="">Select Class</option>
                     {classes.map(c => (
-                      <option key={c._id} value={c._id}>{c.name}-{c.section}</option>
+                      <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>
                     ))}
                   </select>
                 </div>

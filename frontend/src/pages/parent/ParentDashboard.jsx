@@ -1,3 +1,4 @@
+import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -258,7 +259,7 @@ const ParentDashboard = () => {
 
                     <p className="text-xs opacity-90">
 
-                      Class {child.class?.name} - {child.section}
+                      {formatClass(child.class?.name, child.section)}
 
                     </p>
 
