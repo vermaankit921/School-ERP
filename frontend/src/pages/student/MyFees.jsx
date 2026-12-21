@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -12,11 +13,7 @@ const MyFees = () => {
   const [summary, setSummary] = useState({});
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchMyFees();
-  }, []);
-
-  const fetchMyFees = async () => {
+  async function fetchMyFees() {
 
     try {
 
@@ -25,7 +22,7 @@ const MyFees = () => {
       setFees(res.data.data || []);
       setSummary(res.data.summary || {});
 
-    } catch (error) {
+    } catch {
 
       toast.error('Failed to fetch fees');
 
@@ -34,7 +31,11 @@ const MyFees = () => {
       setLoading(false);
 
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchMyFees);
+  }, []);
 
   const statusColors = {
     paid: 'bg-green-100 text-green-700',

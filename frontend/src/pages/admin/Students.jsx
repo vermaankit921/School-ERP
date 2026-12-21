@@ -43,7 +43,7 @@ const Students = () => {
 
   }, []);
 
-  const fetchStudents = async () => {
+  async function fetchStudents() {
 
     try {
 
@@ -56,7 +56,7 @@ const Students = () => {
         res.data.data || []
       );
 
-    } catch (error) {
+    } catch {
 
       toast.error(
         'Failed to fetch students'
@@ -67,9 +67,9 @@ const Students = () => {
       setLoading(false);
 
     }
-  };
+  }
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
 
     try {
 
@@ -82,14 +82,14 @@ const Students = () => {
         res.data.data || []
       );
 
-    } catch (error) {
+    } catch {
 
       console.error(
         'Failed to fetch classes'
       );
 
     }
-  };
+  }
 
   const handleDelete = async (
     id
@@ -112,7 +112,7 @@ const Students = () => {
 
       fetchStudents();
 
-    } catch (error) {
+    } catch {
 
       toast.error(
         'Failed to delete student'

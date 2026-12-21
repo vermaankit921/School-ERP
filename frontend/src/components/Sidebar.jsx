@@ -1,13 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import { AlertTriangle } from 'lucide-react';
 
 import {
   NavLink,
-  useLocation,
 } from 'react-router-dom';
 
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthState';
 
 import {
   LayoutDashboard,
@@ -44,20 +43,6 @@ const Sidebar = () => {
   const { user, logout } = useAuth();
 
   const [isOpen, setIsOpen] = useState(false);
-
-  const location = useLocation();
-
-
-  /*
-  |--------------------------------------------------------------------------
-  | Close mobile sidebar after navigation
-  |--------------------------------------------------------------------------
-  */
-
-  useEffect(() => {
-    setIsOpen(false);
-  }, [location.pathname]);
-
 
   /*
   |--------------------------------------------------------------------------
@@ -606,6 +591,7 @@ const Sidebar = () => {
 
             return (
               <NavLink
+                onClick={() => setIsOpen(false)}
   key={item.path}
   to={item.path}
   className={({ isActive }) => `

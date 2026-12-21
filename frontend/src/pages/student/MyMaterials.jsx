@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -11,42 +12,44 @@ const MyMaterials = () => {
   const [search, setSearch] = useState('');
   const [activeSubject, setActiveSubject] = useState('all');
 
-  useEffect(() => {
-    fetchMaterials();
-  }, []);
-
-  const fetchMaterials = async () => {
+  async function fetchMaterials() {
     try {
       const res = await API.get('/materials/my-materials');
       setMaterials(res.data.data || []);
       setGrouped(res.data.grouped || {});
-    } catch (e) {
+    } catch {
       toast.error('Failed to load materials');
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchMaterials);
+  }, []);
 
   const trackDownload = async (id) => {
     try {
       await API.get(`/materials/${id}/download`);
-    } catch (e) {}
+    } catch {
+        console.warn('Unable to load data in MyMaterials');
+      }
   };
 
   const handleDownload = (material) => {
     if (!material.fileUrl) return;
-    
+
     trackDownload(material._id);
-    
+
     if (material.fileUrl.includes('cloudinary')) {
       let downloadUrl = material.fileUrl;
-      
+
       if (downloadUrl.includes('/raw/upload/')) {
         downloadUrl = downloadUrl.replace('/raw/upload/', '/raw/upload/fl_attachment/');
       } else if (downloadUrl.includes('/image/upload/')) {
         downloadUrl = downloadUrl.replace('/image/upload/', '/image/upload/fl_attachment/');
       }
-      
+
       const link = document.createElement('a');
       link.href = downloadUrl;
       link.target = '_blank';
@@ -54,7 +57,7 @@ const MyMaterials = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
+
       toast.success('Download started!');
     } else {
       window.open(`http://localhost:5000${material.fileUrl}`, '_blank');
@@ -83,7 +86,7 @@ const MyMaterials = () => {
   };
 
   let displayMaterials = activeSubject === 'all' ? materials : grouped[activeSubject] || [];
-  
+
   if (search) {
     displayMaterials = displayMaterials.filter(m =>
       m.title.toLowerCase().includes(search.toLowerCase()) ||

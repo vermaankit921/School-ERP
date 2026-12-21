@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import API from '../api/axios';
 
@@ -10,11 +11,7 @@ const QuickStatsWidget = () => {
   });
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchStats();
-  }, []);
-
-  const fetchStats = async () => {
+  async function fetchStats() {
     try {
       const [feesRes, examsRes, noticesRes] = await Promise.all([
         API.get('/fees').catch(() => ({ data: { data: [] } })),
@@ -48,37 +45,41 @@ const QuickStatsWidget = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchStats);
+  }, []);
 
   const widgets = [
-    { 
-      label: 'Pending Fees', 
-      value: stats.pendingFees, 
-      icon: '💰', 
+    {
+      label: 'Pending Fees',
+      value: stats.pendingFees,
+      icon: '💰',
       color: 'bg-yellow-500',
       bgColor: 'bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20',
       textColor: 'text-yellow-600'
     },
-    { 
-      label: 'Upcoming Exams', 
-      value: stats.upcomingExams, 
-      icon: '📝', 
+    {
+      label: 'Upcoming Exams',
+      value: stats.upcomingExams,
+      icon: '📝',
       color: 'bg-red-500',
       bgColor: 'bg-red-50 dark:bg-red-900 dark:bg-opacity-20',
       textColor: 'text-red-600'
     },
-    { 
-      label: 'New Notices', 
-      value: stats.recentNotices, 
-      icon: '📢', 
+    {
+      label: 'New Notices',
+      value: stats.recentNotices,
+      icon: '📢',
       color: 'bg-blue-500',
       bgColor: 'bg-blue-50 dark:bg-blue-900 dark:bg-opacity-20',
       textColor: 'text-blue-600'
     },
-    { 
-      label: 'Total Notices', 
-      value: stats.totalNotices, 
-      icon: '📋', 
+    {
+      label: 'Total Notices',
+      value: stats.totalNotices,
+      icon: '📋',
       color: 'bg-purple-500',
       bgColor: 'bg-purple-50 dark:bg-purple-900 dark:bg-opacity-20',
       textColor: 'text-purple-600'

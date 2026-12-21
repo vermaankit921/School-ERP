@@ -1,13 +1,14 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
-import { 
-  Search, Filter, Eye, Trash2, X, User, 
+import {
+  Search, Filter, Eye, Trash2, X, User,
   Users, Phone, GraduationCap, FileText,
   CheckCircle2, Clock, XCircle, HelpCircle, UserPlus, ShieldAlert
 } from 'lucide-react';
@@ -28,7 +29,7 @@ const StatusBadge = ({ status }) => {
     rejected: { color: 'text-red-400', bg: 'bg-red-400/10', border: 'border-red-400/20', dot: 'bg-red-400' },
     waitlisted: { color: 'text-purple-400', bg: 'bg-purple-400/10', border: 'border-purple-400/20', dot: 'bg-purple-400' },
   };
-  
+
   const config = configs[status] || configs.pending;
   const label = status.replace('_', ' ');
 
@@ -52,33 +53,33 @@ const Admissions = () => {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [reviewData, setReviewData] = useState({ status: '', reviewNotes: '', rejectionReason: '' });
 
-  useEffect(() => {
-    fetchAdmissions();
-  }, [filter, search]);
-
-  const fetchAdmissions = async () => {
+  const fetchAdmissions = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
       if (filter) params.append('status', filter);
       if (search) params.append('search', search);
-      
+
       const res = await API.get(`/admissions?${params}`);
       setAdmissions(res.data.data || []);
       setStats(res.data.stats || {});
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch admissions');
     } finally {
       setLoading(false);
     }
-  };
+  }, [filter, search]);
+
+  useEffect(() => {
+    return scheduleLoad(fetchAdmissions);
+  }, [fetchAdmissions]);
 
   const openDetail = (admission) => {
     setSelectedAdmission(admission);
-    setReviewData({ 
-      status: admission.status, 
-      reviewNotes: admission.reviewNotes || '', 
-      rejectionReason: admission.rejectionReason || '' 
+    setReviewData({
+      status: admission.status,
+      reviewNotes: admission.reviewNotes || '',
+      rejectionReason: admission.rejectionReason || ''
     });
     setShowDetailModal(true);
   };
@@ -91,7 +92,7 @@ const Admissions = () => {
       toast.success(`Application updated to ${reviewData.status.replace('_', ' ')}!`);
       setShowDetailModal(false);
       fetchAdmissions();
-    } catch (e) {
+    } catch {
       toast.error('Failed to update application');
     }
   };
@@ -115,7 +116,7 @@ const Admissions = () => {
       await API.delete(`/admissions/${id}`);
       toast.success('Application deleted');
       fetchAdmissions();
-    } catch (e) {
+    } catch {
       toast.error('Failed to delete application');
     }
   };
@@ -158,18 +159,18 @@ const Admissions = () => {
         <div className="p-4 border-b border-white/[0.08] flex flex-col sm:flex-row gap-4 items-center justify-between bg-white/[0.01] rounded-t-2xl">
           <div className="relative w-full sm:w-80 group">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors" />
-            <input 
-              type="text" 
+            <input
+              type="text"
               placeholder="Search by name, app no, email..."
-              value={search} 
+              value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-4 py-2 bg-[#09090b] border border-white/[0.1] rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all"
             />
           </div>
           <div className="relative w-full sm:w-48 group">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors pointer-events-none" />
-            <select 
-              value={filter} 
+            <select
+              value={filter}
               onChange={(e) => setFilter(e.target.value)}
               className="w-full pl-9 pr-4 py-2 bg-[#09090b] border border-white/[0.1] rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all appearance-none cursor-pointer"
             >
@@ -238,15 +239,15 @@ const Admissions = () => {
                     </td>
                     <td data-label="Actions" className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <button 
-                          onClick={() => openDetail(adm)} 
+                        <button
+                          onClick={() => openDetail(adm)}
                           className="p-1.5 text-zinc-400 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-md transition-colors"
                           title="View Details"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
-                        <button 
-                          onClick={() => handleDelete(adm._id)} 
+                        <button
+                          onClick={() => handleDelete(adm._id)}
                           className="p-1.5 text-zinc-400 hover:text-red-400 hover:bg-red-500/10 rounded-md transition-colors"
                           title="Delete Application"
                         >
@@ -265,7 +266,7 @@ const Admissions = () => {
       {/* Application Detail & Review Modal */}
       {showDetailModal && selectedAdmission && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm">
-          <div 
+          <div
             className="bg-[#09090b] border border-white/[0.1] rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in-up"
             style={{ animationDuration: '0.2s' }}
           >
@@ -275,8 +276,8 @@ const Admissions = () => {
                 <h3 className="text-lg font-medium text-white tracking-tight">Application Review</h3>
                 <p className="text-xs text-zinc-500 mt-1 font-mono">ID: {selectedAdmission.applicationNumber}</p>
               </div>
-              <button 
-                onClick={() => setShowDetailModal(false)} 
+              <button
+                onClick={() => setShowDetailModal(false)}
                 className="p-2 text-zinc-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -285,7 +286,7 @@ const Admissions = () => {
 
             {/* Modal Scrollable Body */}
             <div className="p-5 overflow-y-auto flex-1 space-y-6 custom-scrollbar">
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Student Info */}
                 <div className="bg-white/[0.02] border border-white/[0.05] p-4 rounded-xl">
@@ -362,7 +363,7 @@ const Admissions = () => {
 
               {/* Administrator Action Area */}
               <div className="bg-indigo-500/[0.02] border border-indigo-500/10 p-5 rounded-xl">
-                
+
                 {selectedAdmission.createdStudent ? (
                   <div className="flex flex-col items-center justify-center py-4 text-center">
                     <div className="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center mb-3">
@@ -376,7 +377,7 @@ const Admissions = () => {
                     <h4 className="text-sm font-medium text-indigo-300 mb-4 flex items-center gap-2">
                       <ShieldAlert className="w-4 h-4" /> Official Decision
                     </h4>
-                    
+
                     <div className="space-y-4">
                       <div>
                         <label className="block text-xs font-medium text-zinc-400 mb-1.5">Application Status</label>
@@ -398,9 +399,9 @@ const Admissions = () => {
                         <textarea aria-label="Internal Admin Notes"
                           value={reviewData.reviewNotes}
                           onChange={(e) => setReviewData({...reviewData, reviewNotes: e.target.value})}
-                          className="w-full px-3 py-2 bg-[#09090b] border border-white/[0.1] rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500/50 transition-all resize-none" 
+                          className="w-full px-3 py-2 bg-[#09090b] border border-white/[0.1] rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500/50 transition-all resize-none"
                           rows={2}
-                          placeholder="Add private notes regarding this decision..." 
+                          placeholder="Add private notes regarding this decision..."
                         />
                       </div>
 
@@ -410,23 +411,23 @@ const Admissions = () => {
                           <textarea aria-label="Reason for Rejection (Sent to Parent)"
                             value={reviewData.rejectionReason}
                             onChange={(e) => setReviewData({...reviewData, rejectionReason: e.target.value})}
-                            className="w-full px-3 py-2 bg-red-500/5 border border-red-500/20 rounded-lg text-sm text-white placeholder-red-900/50 focus:outline-none focus:border-red-500/50 transition-all resize-none" 
+                            className="w-full px-3 py-2 bg-red-500/5 border border-red-500/20 rounded-lg text-sm text-white placeholder-red-900/50 focus:outline-none focus:border-red-500/50 transition-all resize-none"
                             rows={2}
-                            placeholder="Provide a clear reason for rejecting the application..." 
+                            placeholder="Provide a clear reason for rejecting the application..."
                           />
                         </div>
                       )}
 
                       <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                        <button 
-                          onClick={handleReview} 
+                        <button
+                          onClick={handleReview}
                           className="flex-1 bg-white/10 hover:bg-white/15 text-white py-2.5 px-4 rounded-lg text-sm font-medium transition-colors border border-white/[0.05]"
                         >
                           Save Decision
                         </button>
-                        
+
                         {selectedAdmission.status === 'approved' && reviewData.status === 'approved' && (
-                          <button 
+                          <button
                             onClick={handleConvertToStudent}
                             className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 px-4 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20"
                           >

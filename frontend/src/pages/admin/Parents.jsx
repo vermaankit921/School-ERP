@@ -29,23 +29,25 @@ const Parents = () => {
     fetchStudents();
   }, []);
 
-  const fetchParents = async () => {
+  async function fetchParents() {
     try {
       const res = await API.get('/parents');
       setParents(res.data.data || []);
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch parents');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const fetchStudents = async () => {
+  async function fetchStudents() {
     try {
       const res = await API.get('/students');
       setStudents(res.data.data || []);
-    } catch (e) {}
-  };
+    } catch {
+        console.warn('Unable to load data in Parents');
+      }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -70,19 +72,12 @@ const Parents = () => {
       await API.delete(`/parents/${id}`);
       toast.success('Parent deleted');
       fetchParents();
-    } catch (error) {
+    } catch {
       toast.error('Failed to delete');
     }
   };
 
-  const toggleChild = (childId) => {
-    setFormData(prev => ({
-      ...prev,
-      childrenIds: prev.childrenIds.includes(childId)
-        ? prev.childrenIds.filter(id => id !== childId)
-        : [...prev.childrenIds, childId],
-    }));
-  };
+
 
   const openLinkModal = (parent) => {
     setSelectedParent(parent);
@@ -295,7 +290,7 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
       await API.post(`/parents/${parent._id}/unlink-child`, { childId });
       toast.success('Child unlinked');
       await onUpdate();
-    } catch (error) {
+    } catch {
       toast.error('Failed to unlink');
     }
   };

@@ -1,4 +1,4 @@
-import { useSocket } from '../context/SocketContext';
+import { useSocket } from '../context/SocketState';
 
 const OnlineIndicator = ({ userId, size = 'sm' }) => {
   const { isUserOnline } = useSocket();
@@ -11,7 +11,7 @@ const OnlineIndicator = ({ userId, size = 'sm' }) => {
   };
 
   return (
-    <span 
+    <span
       className={`inline-block rounded-full ${sizeClasses[size]} ${
         online ? 'bg-green-500' : 'bg-gray-400'
       } ${online ? 'animate-pulse' : ''}`}

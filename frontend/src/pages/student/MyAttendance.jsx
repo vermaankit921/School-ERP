@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -9,21 +10,21 @@ const MyAttendance = () => {
   const [summary, setSummary] = useState({});
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchAttendance();
-  }, []);
-
-  const fetchAttendance = async () => {
+  async function fetchAttendance() {
     try {
       const res = await API.get('/attendance/my-attendance');
       setAttendance(res.data.data || []);
       setSummary(res.data.summary || {});
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch attendance');
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchAttendance);
+  }, []);
 
   const statusColors = {
     present: 'bg-green-100 text-green-700 border-green-300',
@@ -92,7 +93,7 @@ const MyAttendance = () => {
       {/* Recent Attendance List */}
       <div className="card">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Attendance</h3>
-        
+
         {loading ? (
           <p className="text-center py-8 text-gray-500">Loading...</p>
         ) : attendance.length === 0 ? (

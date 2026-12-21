@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
@@ -13,20 +14,20 @@ const AllLeaves = () => {
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchLeaves();
-  }, []);
-
-  const fetchLeaves = async () => {
+  async function fetchLeaves() {
     try {
       const res = await API.get('/leaves');
       setLeaves(res.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch');
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchLeaves);
+  }, []);
 
   const handleAction = async (id, status) => {
     let rejectionReason = '';
@@ -38,7 +39,7 @@ const AllLeaves = () => {
       await API.put(`/leaves/${id}/status`, { status, rejectionReason });
       toast.success(`Leave ${status}!`);
       fetchLeaves();
-    } catch (e) {
+    } catch {
       toast.error('Failed');
     }
   };

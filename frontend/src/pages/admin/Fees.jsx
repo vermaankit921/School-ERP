@@ -1,10 +1,11 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
 import { CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, IndianRupee as UiIndianRupee, Plus as UiPlus, Trash2 as UiTrash2 } from 'lucide-react';
 import { academicSession } from '../../utils/academicSession';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
@@ -17,36 +18,37 @@ const Fees = () => {
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [showBulkModal, setShowBulkModal] = useState(false);
-  
+
   const [bulkData, setBulkData] = useState({
     classId: '', feeType: 'tuition', amount: 0,
     dueDate: '', month: '', academicYear: academicSession(),
   });
 
-  useEffect(() => {
-    fetchFees();
-    fetchClasses();
-  }, [filter]);
-
-  const fetchFees = async () => {
+  const fetchFees = useCallback(async () => {
     try {
       const params = filter !== 'all' ? `?status=${filter}` : '';
       const res = await API.get(`/fees${params}`);
       setFees(res.data.data || []);
       setStats(res.data.stats || {});
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch fees');
     } finally {
       setLoading(false);
     }
-  };
+  }, [filter]);
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
       const res = await API.get('/classes');
       setClasses(res.data.data || []);
-    } catch (error) {}
-  };
+    } catch {
+        console.warn('Unable to load data in Fees');
+      }
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchFees, fetchClasses);
+  }, [fetchFees]);
 
   const handleMarkPaid = async (feeId) => {
     if (!await decide('Mark this fee as paid?', 'Mark as paid')) return;
@@ -57,7 +59,7 @@ const Fees = () => {
       });
       toast.success('💰 Fee marked as paid!');
       fetchFees();
-    } catch (error) {
+    } catch {
       toast.error('Failed to update');
     }
   };
@@ -81,7 +83,7 @@ const Fees = () => {
       await API.delete(`/fees/${id}`);
       toast.success('Fee deleted');
       fetchFees();
-    } catch (error) {
+    } catch {
       toast.error('Failed to delete');
     }
   };

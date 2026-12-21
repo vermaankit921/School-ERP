@@ -1,42 +1,39 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-
-const AuthContext = createContext(null);
+import { AuthContext } from './AuthState';
+import { useState, useEffect } from 'react';
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [initial] = useState(() => {
+    const read = key => sessionStorage.getItem(key) || localStorage.getItem(key);
+    try {
+      if (!read('token') || !read('user')) return {};
+      return { user: JSON.parse(read('user')), profile: JSON.parse(read('profile') || 'null') };
+    } catch {
+      return {};
+    }
+  });
+  const [user, setUser] = useState(initial.user ?? null);
+  const [profile, setProfile] = useState(initial.profile ?? null);
+  const loading = false;
 
   useEffect(() => {
-    // Check sessionStorage first (current tab), then localStorage (remember me)
-    const storedUser = sessionStorage.getItem('user') || localStorage.getItem('user');
-    const storedProfile = sessionStorage.getItem('profile') || localStorage.getItem('profile');
-    const storedToken = sessionStorage.getItem('token') || localStorage.getItem('token');
-
-    if (storedUser && storedToken) {
-      setUser(JSON.parse(storedUser));
-      if (storedProfile) {
-        setProfile(JSON.parse(storedProfile));
-      }
-      // Also set in sessionStorage for this tab
-      sessionStorage.setItem('user', storedUser);
-      sessionStorage.setItem('token', storedToken);
-      if (storedProfile) sessionStorage.setItem('profile', storedProfile);
+    if (!initial.user) return;
+    for (const key of ['user', 'profile', 'token']) {
+      const value = sessionStorage.getItem(key) || localStorage.getItem(key);
+      if (value) sessionStorage.setItem(key, value);
     }
-    setLoading(false);
-  }, []);
+  }, [initial]);
 
   const login = (userData, token, profileData = null, rememberMe = false) => {
     setUser(userData);
     setProfile(profileData);
-    
+
     // Always set in sessionStorage (current tab)
     sessionStorage.setItem('user', JSON.stringify(userData));
     sessionStorage.setItem('token', token);
     if (profileData) {
       sessionStorage.setItem('profile', JSON.stringify(profileData));
     }
-    
+
     // Also set in localStorage if "Remember Me" is checked
     if (rememberMe) {
       localStorage.setItem('user', JSON.stringify(userData));
@@ -65,5 +62,3 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
-
-export const useAuth = () => useContext(AuthContext);

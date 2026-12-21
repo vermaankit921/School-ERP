@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
@@ -17,7 +18,6 @@ import {
 
 const Certificates = () => {
   const [students, setStudents] = useState([]);
-  const [filteredStudents, setFilteredStudents] = useState([]);
   const [search, setSearch] = useState('');
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -25,68 +25,62 @@ const Certificates = () => {
   const [additionalInfo, setAdditionalInfo] = useState({});
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchStudents();
-  }, []);
-
-  useEffect(() => {
-    if (search) {
-      setFilteredStudents(students.filter(s =>
-        s.user?.name?.toLowerCase().includes(search.toLowerCase()) ||
-        s.enrollmentNumber?.toLowerCase().includes(search.toLowerCase())
-      ));
-    } else {
-      setFilteredStudents(students);
-    }
-  }, [search, students]);
-
-  const fetchStudents = async () => {
+  async function fetchStudents() {
     try {
       const res = await API.get('/students');
       setStudents(res.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to load students');
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchStudents);
+  }, []);
+
+  const filteredStudents = students.filter(student => !search ||
+    student.user?.name?.toLowerCase().includes(search.toLowerCase()) ||
+    student.enrollmentNumber?.toLowerCase().includes(search.toLowerCase())
+  );
 
   const certificates = [
-    { 
-      id: 'bonafide', 
-      label: 'Bonafide Certificate', 
+    {
+      id: 'bonafide',
+      label: 'Bonafide Certificate',
       icon: <UiClipboardList className="erp-icon" aria-hidden="true"/>,
       color: 'bg-blue-500',
       description: 'Confirms student is studying in school',
       fields: ['purpose'],
     },
-    { 
-      id: 'character', 
-      label: 'Character Certificate', 
+    {
+      id: 'character',
+      label: 'Character Certificate',
       icon: <UiStar className="erp-icon" aria-hidden="true"/>,
       color: 'bg-purple-500',
       description: 'Certifies good moral character',
       fields: ['fromDate', 'toDate', 'conduct'],
     },
-    { 
-      id: 'transfer', 
-      label: 'Transfer Certificate (TC)', 
+    {
+      id: 'transfer',
+      label: 'Transfer Certificate (TC)',
       icon: <UiRefreshCw className="erp-icon" aria-hidden="true"/>,
       color: 'bg-orange-500',
       description: 'For transferring to another school',
       fields: ['reason', 'leavingDate', 'conduct', 'promoted'],
     },
-    { 
-      id: 'migration', 
-      label: 'Migration Certificate', 
+    {
+      id: 'migration',
+      label: 'Migration Certificate',
       icon: <UiGraduationCap className="erp-icon" aria-hidden="true"/>,
       color: 'bg-green-500',
       description: 'For migration to higher education',
       fields: ['academicYear'],
     },
-    { 
-      id: 'fee', 
-      label: 'Fee Payment Certificate', 
+    {
+      id: 'fee',
+      label: 'Fee Payment Certificate',
       icon: <UiIndianRupee className="erp-icon" aria-hidden="true"/>,
       color: 'bg-yellow-500',
       description: 'Lists all paid fees',
@@ -132,7 +126,7 @@ const Certificates = () => {
         const feesRes = await API.get(`/fees/student/${selectedStudent._id}`);
         generateFeeCertificate(studentData, feesRes.data.data || []);
       }
-      
+
       toast.success('Certificate generated!');
       setShowModal(false);
     } catch (error) {
@@ -246,7 +240,7 @@ const Certificates = () => {
                       className="input-field" placeholder="e.g., scholarship, passport" />
                   </div>
                 )}
-                
+
                 {currentCert.fields.includes('fromDate') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">From Date</label>
@@ -255,7 +249,7 @@ const Certificates = () => {
                       className="input-field" />
                   </div>
                 )}
-                
+
                 {currentCert.fields.includes('toDate') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">To Date</label>
@@ -264,7 +258,7 @@ const Certificates = () => {
                       className="input-field" />
                   </div>
                 )}
-                
+
                 {currentCert.fields.includes('conduct') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">Conduct</label>

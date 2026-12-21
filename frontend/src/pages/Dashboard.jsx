@@ -1,4 +1,4 @@
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthState';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Navbar from '../components/Navbar';
@@ -50,8 +50,8 @@ const Dashboard = () => {
 
   return (
     <Layout>
-      <Navbar 
-        title={`Welcome back, ${user?.name || 'User'}`} 
+      <Navbar
+        title={`Welcome back, ${user?.name || 'User'}`}
         subtitle="Here's a quick overview of system activity today."
       />
 
@@ -78,7 +78,7 @@ const Dashboard = () => {
 
       {/* Quick Actions & Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-        
+
         {/* Quick Actions */}
         <Panel className="lg:col-span-1">
           <div className="flex items-center justify-between mb-6">
@@ -126,8 +126,8 @@ const Dashboard = () => {
             {activities.map((activity, index) => {
               const Icon = activity.icon;
               return (
-                <div 
-                  key={index} 
+                <div
+                  key={index}
                   className="flex items-center gap-4 py-3 border-b border-white/[0.04] last:border-0 hover:bg-white/[0.01] transition-colors rounded-lg px-2"
                 >
                   <div className={`w-9 h-9 rounded-lg ${activity.color} border border-white/[0.05] flex items-center justify-center flex-shrink-0`}>
@@ -146,7 +146,7 @@ const Dashboard = () => {
             })}
           </div>
         </Panel>
-        
+
       </div>
     </Layout>
   );

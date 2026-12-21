@@ -16,16 +16,16 @@ const Leave = () => {
     fetchLeaves();
   }, []);
 
-  const fetchLeaves = async () => {
+  async function fetchLeaves() {
     try {
       const res = await API.get('/leaves/my-leaves');
       setLeaves(res.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,7 +35,7 @@ const Leave = () => {
       setShowModal(false);
       fetchLeaves();
       setFormData({ leaveType: 'sick', fromDate: '', toDate: '', reason: '' });
-    } catch (e) {
+    } catch {
       toast.error('Failed to apply');
     }
   };

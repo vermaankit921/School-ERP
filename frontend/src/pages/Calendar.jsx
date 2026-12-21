@@ -1,12 +1,10 @@
-import { useState, useEffect } from 'react';
+import { scheduleLoad } from '../utils/scheduleLoad';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../components/Layout';
 import Navbar from '../components/Navbar';
 import API from '../api/axios';
 import toast from 'react-hot-toast';
-import { 
-  ChevronLeft, ChevronRight, Calendar as CalendarIcon,
-  MapPin, Clock, Info
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Info } from 'lucide-react';
 
 const Calendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -14,21 +12,21 @@ const Calendar = () => {
   const [loading, setLoading] = useState(false);
   const [selectedHoliday, setSelectedHoliday] = useState(null);
 
-  useEffect(() => {
-    fetchHolidays();
-  }, [currentDate]);
-
-  const fetchHolidays = async () => {
+  const fetchHolidays = useCallback(async () => {
     setLoading(true);
     try {
       const res = await API.get(`/holidays/calendar?month=${currentDate.getMonth()}&year=${currentDate.getFullYear()}`);
       setHolidays(res.data.data.holidays || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to load holidays');
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentDate]);
+
+  useEffect(() => {
+    return scheduleLoad(fetchHolidays);
+  }, [fetchHolidays]);
 
   const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'];
@@ -49,13 +47,13 @@ const Calendar = () => {
   const getHolidaysForDate = (day) => {
     const targetDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
     targetDate.setHours(0, 0, 0, 0);
-    
+
     return holidays.filter(h => {
       const start = new Date(h.startDate);
       start.setHours(0, 0, 0, 0);
       const end = new Date(h.endDate);
       end.setHours(23, 59, 59, 999);
-      
+
       return targetDate >= start && targetDate <= end;
     });
   };
@@ -125,8 +123,8 @@ const Calendar = () => {
                   className={`h-24 p-2 rounded-lg border transition-all ${
                     hasHoliday ? 'cursor-pointer hover:shadow-md hover:-translate-y-0.5' : ''
                   } ${
-                    isToday 
-                      ? 'bg-indigo-50 border-indigo-300 dark:bg-indigo-900/20' 
+                    isToday
+                      ? 'bg-indigo-50 border-indigo-300 dark:bg-indigo-900/20'
                       : 'border-slate-200 dark:border-slate-700'
                   } ${isSunday ? 'bg-red-50/30 dark:bg-red-900/10' : ''}`}
                 >
@@ -200,8 +198,8 @@ const Calendar = () => {
           ) : (
             <div className="space-y-2 max-h-96 overflow-y-auto">
               {holidays.map(holiday => (
-                <div 
-                  key={holiday._id} 
+                <div
+                  key={holiday._id}
                   onClick={() => setSelectedHoliday(holiday)}
                   className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:shadow-md cursor-pointer transition-all"
                 >
@@ -211,10 +209,10 @@ const Calendar = () => {
                       <p className="font-semibold text-sm text-slate-900 dark:text-white truncate">{holiday.title}</p>
                       <p className="text-xs text-slate-500 mt-0.5">
                         {new Date(holiday.startDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
-                        {holiday.startDate !== holiday.endDate && 
+                        {holiday.startDate !== holiday.endDate &&
                           ` - ${new Date(holiday.endDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}`}
                       </p>
-                      <span className="text-xs px-2 py-0.5 rounded-full text-white mt-1 inline-block font-medium" 
+                      <span className="text-xs px-2 py-0.5 rounded-full text-white mt-1 inline-block font-medium"
                         style={{ background: holiday.color }}>
                         {typeLabels[holiday.type]}
                       </span>
@@ -240,7 +238,7 @@ const Calendar = () => {
               </div>
               <div className="flex-1">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">{selectedHoliday.title}</h3>
-                <span className="text-xs px-2 py-1 rounded-full text-white mt-1 inline-block font-medium" 
+                <span className="text-xs px-2 py-1 rounded-full text-white mt-1 inline-block font-medium"
                   style={{ background: selectedHoliday.color }}>
                   {typeLabels[selectedHoliday.type]}
                 </span>
@@ -257,8 +255,8 @@ const Calendar = () => {
               <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
                 <Clock className="w-4 h-4" />
                 <span>
-                  {new Date(selectedHoliday.startDate).toLocaleDateString('en-US', { 
-                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+                  {new Date(selectedHoliday.startDate).toLocaleDateString('en-US', {
+                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
                   })}
                 </span>
               </div>
@@ -266,8 +264,8 @@ const Calendar = () => {
                 <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
                   <Info className="w-4 h-4" />
                   <span>
-                    Until {new Date(selectedHoliday.endDate).toLocaleDateString('en-US', { 
-                      weekday: 'long', day: 'numeric', month: 'long' 
+                    Until {new Date(selectedHoliday.endDate).toLocaleDateString('en-US', {
+                      weekday: 'long', day: 'numeric', month: 'long'
                     })}
                   </span>
                 </div>

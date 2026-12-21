@@ -1,10 +1,11 @@
+import { scheduleLoad } from '../utils/scheduleLoad';
 import { decide } from './decision';
 import EmptyArt from './EmptyArt';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import API from '../api/axios';
 import toast from 'react-hot-toast';
-import { Bell, Trash2, CheckCheck, X } from 'lucide-react';
+import { Bell, Trash2, CheckCheck } from 'lucide-react';
 
 const NotificationBell = () => {
   const navigate = useNavigate();
@@ -14,16 +15,26 @@ const NotificationBell = () => {
   const [hasNewNotification, setHasNewNotification] = useState(false);
   const dropdownRef = useRef(null);
 
+  async function fetchNotifications() {
+    try {
+      const res = await API.get('/notifications');
+      setNotifications(res.data.data || []);
+      setUnreadCount(res.data.unreadCount || 0);
+    } catch {
+        console.warn('Unable to load data in NotificationBell');
+      }
+  }
+
   useEffect(() => {
-    fetchNotifications();
-    
+    const cancelLoad = scheduleLoad(fetchNotifications);
+
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setIsOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    
+
     const handleNewNotification = (event) => {
       const notification = event.detail;
       setNotifications(prev => [notification, ...prev]);
@@ -31,34 +42,29 @@ const NotificationBell = () => {
       setHasNewNotification(true);
       setTimeout(() => setHasNewNotification(false), 3000);
     };
-    
+
     window.addEventListener('newNotification', handleNewNotification);
-    
+
     return () => {
+      cancelLoad();
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('newNotification', handleNewNotification);
     };
   }, []);
-
-  const fetchNotifications = async () => {
-    try {
-      const res = await API.get('/notifications');
-      setNotifications(res.data.data || []);
-      setUnreadCount(res.data.unreadCount || 0);
-    } catch (error) {}
-  };
 
   const handleClick = async (notification) => {
     if (!notification.isRead) {
       try {
         await API.put(`/notifications/${notification._id}/read`);
         setUnreadCount(prev => Math.max(0, prev - 1));
-        setNotifications(prev => 
+        setNotifications(prev =>
           prev.map(n => n._id === notification._id ? { ...n, isRead: true } : n)
         );
-      } catch (e) {}
+      } catch {
+        console.warn('Unable to load data in NotificationBell');
+      }
     }
-    
+
     if (notification.link) {
       setIsOpen(false);
       navigate(notification.link);
@@ -71,7 +77,7 @@ const NotificationBell = () => {
       setUnreadCount(0);
       setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
       toast.success('All notifications marked as read');
-    } catch (e) { toast.error('Failed'); }
+    } catch { toast.error('Failed'); }
   };
 
   const deleteAll = async () => {
@@ -80,7 +86,7 @@ const NotificationBell = () => {
       await API.delete('/notifications/all');
       setNotifications([]);
       setUnreadCount(0);
-    } catch (e) { toast.error('Failed'); }
+    } catch { toast.error('Failed'); }
   };
 
   const getTimeAgo = (date) => {
@@ -115,8 +121,8 @@ const NotificationBell = () => {
               </div>
               {notifications.length > 0 && (
                 <div className="flex gap-1">
-                  <button onClick={markAllRead} 
-                    className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg" 
+                  <button onClick={markAllRead}
+                    className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
                     title="Mark all as read">
                     <CheckCheck className="w-4 h-4 text-slate-600" />
                   </button>

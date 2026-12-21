@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
@@ -21,18 +22,18 @@ const Promotion = () => {
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [filterAction, setFilterAction] = useState('promote'); // promote, fail, graduate
 
-  useEffect(() => {
-    fetchClasses();
-  }, []);
-
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
       const res = await API.get('/classes');
       setClasses(res.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to load classes');
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchClasses);
+  }, []);
 
   const loadPreview = async () => {
     if (!fromClass) {
@@ -52,7 +53,7 @@ const Promotion = () => {
       } else {
         setSelectedStudents(res.data.data.filter(s => !s.isPassed).map(s => s._id));
       }
-    } catch (e) {
+    } catch {
       toast.error('Failed to load preview');
     } finally {
       setLoading(false);
@@ -79,9 +80,9 @@ const Promotion = () => {
       return toast.error('No students selected');
     }
 
-    const actionText = filterAction === 'promote' ? 'promote' : 
+    const actionText = filterAction === 'promote' ? 'promote' :
                        filterAction === 'fail' ? 'mark as failed' : 'graduate';
-    
+
     if (!await decide(`Are you sure you want to ${actionText} ${selectedStudents.length} students? This cannot be undone!`, 'Confirm changes', 'danger')) {
       return;
     }
@@ -97,7 +98,7 @@ const Promotion = () => {
       });
 
       toast.success(res.data.message);
-      
+
       // Show detailed results
       const { promoted, failed, errors } = res.data.data;
       let message = '';
@@ -135,7 +136,7 @@ const Promotion = () => {
       {/* Selection Form */}
       <div className="card mb-6">
         <h3 className="text-lg font-semibold mb-4"><UiClipboardList className="erp-icon" aria-hidden="true"/> Promotion Setup</h3>
-        
+
         {/* Action Selector */}
         <div className="mb-4">
           <label className="block text-sm font-medium mb-2">Action</label>
@@ -148,8 +149,8 @@ const Promotion = () => {
               <button key={action.id}
                 onClick={() => { setFilterAction(action.id); setPreview(null); }}
                 className={`flex-1 px-4 py-2 rounded-lg font-medium text-sm ${
-                  filterAction === action.id 
-                    ? `${action.color} text-white` 
+                  filterAction === action.id
+                    ? `${action.color} text-white`
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}>
                 {action.label}
@@ -258,7 +259,7 @@ const Promotion = () => {
                 <thead className="bg-gray-50 dark:bg-slate-700">
                   <tr>
                     <th className="px-4 py-3 text-left">
-                      <input type="checkbox" 
+                      <input type="checkbox"
                         checked={selectedStudents.length === preview.data.length}
                         onChange={(e) => e.target.checked ? selectAll() : deselectAll()} />
                     </th>

@@ -1,7 +1,8 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { BookOpen as UiBookOpen, Bus as UiBus, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, FileText as UiFileText, GraduationCap as UiGraduationCap, IndianRupee as UiIndianRupee, Lock as UiLock, Megaphone as UiMegaphone, School as UiSchool, User as UiUser, Users as UiUsers, Wallet as UiWallet } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
@@ -13,22 +14,22 @@ const ActivityLogs = () => {
   const [filter, setFilter] = useState('');
   const [moduleFilter, setModuleFilter] = useState('');
 
-  useEffect(() => {
-    fetchLogs();
-  }, [moduleFilter]);
-
-  const fetchLogs = async () => {
+  const fetchLogs = useCallback(async () => {
     setLoading(true);
     try {
       const params = moduleFilter ? `?module=${moduleFilter}` : '';
       const res = await API.get(`/activity-logs${params}`);
       setLogs(res.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch logs');
     } finally {
       setLoading(false);
     }
-  };
+  }, [moduleFilter]);
+
+  useEffect(() => {
+    return scheduleLoad(fetchLogs);
+  }, [fetchLogs]);
 
   const moduleIcons = {
     student: <UiGraduationCap className="erp-icon" aria-hidden="true"/>, teacher: <UiUser className="erp-icon" aria-hidden="true"/>, parent: <UiUsers className="erp-icon" aria-hidden="true"/>,

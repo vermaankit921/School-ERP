@@ -1,13 +1,11 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import PendingRows from '../../components/PendingRows';
 import { IndianRupee as UiIndianRupee, School as UiSchool, Users as UiUsers } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
-import {
-  BarChart, Bar, PieChart, Pie, Cell, LineChart, Line,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
-} from 'recharts';
+import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 const Reports = () => {
   const [stats, setStats] = useState({
@@ -19,11 +17,7 @@ const Reports = () => {
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchAllData();
-  }, []);
-
-  const fetchAllData = async () => {
+  async function fetchAllData() {
     try {
       const [studentsRes, teachersRes, parentsRes, classesRes, feesRes] = await Promise.all([
         API.get('/students'),
@@ -71,14 +65,13 @@ const Reports = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const overviewData = [
-    { name: 'Students', value: stats.students, color: '#568579' },
-    { name: 'Teachers', value: stats.teachers, color: '#479776' },
-    { name: 'Parents', value: stats.parents, color: '#d1a15b' },
-    { name: 'Classes', value: stats.classes, color: '#9086ad' },
-  ];
+  useEffect(() => {
+    return scheduleLoad(fetchAllData);
+  }, []);
+
+
 
   const feeData = [
     { name: 'Paid', value: stats.paidFees, color: '#479776' },

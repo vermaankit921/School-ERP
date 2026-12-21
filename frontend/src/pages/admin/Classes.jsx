@@ -27,7 +27,7 @@ const Classes = () => {
     fetchClasses();
   }, []);
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     setLoading(true);
     setFailed(false);
     try {
@@ -38,7 +38,7 @@ const Classes = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();

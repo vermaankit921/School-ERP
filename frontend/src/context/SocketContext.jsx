@@ -1,14 +1,8 @@
-import { createContext, useContext, useEffect, useState, useRef } from 'react';
+import { SocketContext } from './SocketState';
+import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
-import { useAuth } from './AuthContext';
+import { useAuth } from './AuthState';
 import toast from 'react-hot-toast';
-
-const SocketContext = createContext({
-  socket: null,
-  onlineUsers: [],
-  isConnected: false,
-  isUserOnline: () => false,
-});
 
 export const SocketProvider = ({ children }) => {
   const auth = useAuth();
@@ -16,19 +10,10 @@ export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [isConnected, setIsConnected] = useState(false);
-  const socketRef = useRef(null);
 
   useEffect(() => {
     // Only connect if user exists
-    if (!user || !user.id) {
-      if (socketRef.current) {
-        socketRef.current.disconnect();
-        socketRef.current = null;
-        setSocket(null);
-        setIsConnected(false);
-      }
-      return;
-    }
+    if (!user?.id) return;
 
     try {
       // Create socket connection
@@ -39,11 +24,9 @@ export const SocketProvider = ({ children }) => {
         reconnectionAttempts: 5,
       });
 
-      socketRef.current = newSocket;
-      setSocket(newSocket);
-
       newSocket.on('connect', () => {
         console.log('🔌 Connected to Socket.io server');
+        setSocket(newSocket);
         setIsConnected(true);
         newSocket.emit('user-online', user.id);
       });
@@ -64,7 +47,7 @@ export const SocketProvider = ({ children }) => {
 
       newSocket.on('new-notification', (notification) => {
         console.log('📨 New notification:', notification);
-        
+
         toast.success(notification.title || 'New notification', {
           duration: 5000,
           icon: notification.icon || '🔔',
@@ -75,7 +58,7 @@ export const SocketProvider = ({ children }) => {
 
       newSocket.on('new-announcement', (announcement) => {
         console.log('📢 Announcement:', announcement);
-        
+
         toast(announcement.title || 'New announcement', {
           duration: 6000,
           icon: '📢',
@@ -85,6 +68,9 @@ export const SocketProvider = ({ children }) => {
       return () => {
         if (newSocket) {
           newSocket.disconnect();
+          setSocket(null);
+          setOnlineUsers([]);
+          setIsConnected(false);
         }
       };
     } catch (error) {
@@ -98,26 +84,13 @@ export const SocketProvider = ({ children }) => {
   };
 
   return (
-    <SocketContext.Provider value={{ 
-      socket, 
-      onlineUsers, 
+    <SocketContext.Provider value={{
+      socket,
+      onlineUsers,
       isConnected,
       isUserOnline,
     }}>
       {children}
     </SocketContext.Provider>
   );
-};
-
-export const useSocket = () => {
-  const context = useContext(SocketContext);
-  if (!context) {
-    return {
-      socket: null,
-      onlineUsers: [],
-      isConnected: false,
-      isUserOnline: () => false,
-    };
-  }
-  return context;
 };

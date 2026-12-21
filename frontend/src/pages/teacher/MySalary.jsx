@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -5,28 +6,28 @@ import API from '../../api/axios';
 import toast from 'react-hot-toast';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthState';
 
 const MySalary = () => {
   const { user } = useAuth();
   const [salaries, setSalaries] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchSalaries();
-  }, []);
-
-  const fetchSalaries = async () => {
+  async function fetchSalaries() {
     try {
       const res = await API.get('/salary/my-salary');
       setSalaries(res.data.data || []);
-    } catch (e) { toast.error('Failed'); }
+    } catch { toast.error('Failed'); }
     finally { setLoading(false); }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchSalaries);
+  }, []);
 
   const downloadSlip = (salary) => {
     const doc = new jsPDF();
-    
+
     // Header
     doc.setFillColor(59, 130, 246);
     doc.rect(0, 0, 210, 30, 'F');

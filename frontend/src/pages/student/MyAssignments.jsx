@@ -15,16 +15,16 @@ const MyAssignments = () => {
     fetchAssignments();
   }, []);
 
-  const fetchAssignments = async () => {
+  async function fetchAssignments() {
     try {
       const res = await API.get('/assignments/my-assignments');
       setAssignments(res.data.data || []);
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch assignments');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const handleSubmit = async () => {
     if (!content.trim()) {
@@ -37,7 +37,7 @@ const MyAssignments = () => {
       setShowSubmitModal(false);
       setContent('');
       fetchAssignments();
-    } catch (e) {
+    } catch {
       toast.error('Submission failed');
     }
   };

@@ -29,23 +29,25 @@ const Library = () => {
     fetchStudents();
   }, []);
 
-  const fetchBooks = async () => {
+  async function fetchBooks() {
     try {
       const res = await API.get('/books');
       setBooks(res.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch books');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const fetchStudents = async () => {
+  async function fetchStudents() {
     try {
       const res = await API.get('/students');
       setStudents(res.data.data || []);
-    } catch (e) {}
-  };
+    } catch {
+        console.warn('Unable to load data in Library');
+      }
+  }
 
   const handleAddBook = async (e) => {
     e.preventDefault();
@@ -55,7 +57,7 @@ const Library = () => {
       setShowAddModal(false);
       fetchBooks();
       setFormData({ title: '', author: '', isbn: '', category: '', publisher: '', publishedYear: '', totalCopies: 1, shelfLocation: '', description: '' });
-    } catch (e) {
+    } catch {
       toast.error('Failed to add book');
     }
   };
@@ -68,7 +70,7 @@ const Library = () => {
       setShowIssueModal(false);
       fetchBooks();
       setIssueData({ studentId: '', dueDate: '' });
-    } catch (e) {
+    } catch {
       toast.error('Failed to issue book');
     }
   };
@@ -79,7 +81,7 @@ const Library = () => {
       await API.post(`/books/${bookId}/return`, { studentId });
       toast.success('Book returned!');
       fetchBooks();
-    } catch (e) {
+    } catch {
       toast.error('Failed to return');
     }
   };

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/AuthState';
 import { ThemeProvider } from './context/ThemeContext';
 import { SocketProvider } from './context/SocketContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -73,7 +74,7 @@ import PayFees from './pages/parent/PayFees';
 
 const RoleBasedRedirect = () => {
   const { user, loading } = useAuth();
-  
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-slate-950">
@@ -87,9 +88,9 @@ const RoleBasedRedirect = () => {
       </div>
     );
   }
-  
+
   if (!user) return <Navigate to="/login" replace />;
-  
+
   const dashboards = {
     superadmin: '/admin/dashboard',
     admin: '/admin/dashboard',
@@ -97,7 +98,7 @@ const RoleBasedRedirect = () => {
     student: '/student/dashboard',
     parent: '/parent/dashboard',
   };
-  
+
   return <Navigate to={dashboards[user.role] || '/login'} replace />;
 };
 
@@ -108,7 +109,7 @@ function App() {
         <SocketProvider>
           <BrowserRouter>
             <CursorGlow color="rgba(139, 92, 246, 0.08)" />
-            <Toaster 
+            <Toaster
               position="top-right"
               toastOptions={{
                 style: {

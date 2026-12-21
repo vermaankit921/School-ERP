@@ -16,17 +16,17 @@ const PayFees = () => {
     fetchFees();
   }, []);
 
-  const fetchFees = async () => {
+  async function fetchFees() {
     try {
       const res = await API.get('/fees/children-fees');
       setFees(res.data.data || []);
       setSummary(res.data.summary || {});
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch fees');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const handlePay = async () => {
     try {
@@ -39,7 +39,7 @@ const PayFees = () => {
       setShowPayModal(false);
       setSelectedFee(null);
       fetchFees();
-    } catch (error) {
+    } catch {
       toast.error('Payment failed');
     }
   };
@@ -115,7 +115,7 @@ const PayFees = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-md">
             <h3 className="text-lg font-semibold mb-4">💳 Make Payment</h3>
-            
+
             <div className="bg-blue-50 p-4 rounded-lg mb-4">
               <p className="text-sm text-gray-600">{selectedFee.student?.user?.name}</p>
               <p className="font-semibold capitalize">{selectedFee.feeType} Fee</p>

@@ -67,7 +67,7 @@ const BulkImport = () => {
       link.click();
       window.URL.revokeObjectURL(url);
       toast.success('Template downloaded!');
-    } catch (error) {
+    } catch {
       toast.error('Failed to download template');
     }
   };
@@ -140,8 +140,8 @@ const BulkImport = () => {
             <button key={tab.id}
               onClick={() => { setActiveTab(tab.id); setFile(null); setResults(null); }}
               className={`px-4 py-2 rounded-lg font-medium text-sm ${
-                activeTab === tab.id 
-                  ? 'bg-blue-500 text-white' 
+                activeTab === tab.id
+                  ? 'bg-blue-500 text-white'
                   : 'text-gray-600 hover:bg-gray-100'
               }`}>
               {tab.icon} {tab.label}
@@ -170,15 +170,15 @@ const BulkImport = () => {
         <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
           <div className="text-5xl mb-3"><UiUpload className="erp-icon" aria-hidden="true"/></div>
           <p className="text-gray-600 mb-4">Choose Excel or CSV file to upload</p>
-          
-          <input 
+
+          <input
             type="file"
             id="file-input"
             accept=".xlsx,.xls,.csv"
             onChange={handleFileChange}
             className="hidden"
           />
-          <label htmlFor="file-input" 
+          <label htmlFor="file-input"
             className="inline-block px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg cursor-pointer font-medium">
             <UiFolder className="erp-icon" aria-hidden="true"/> Choose File
           </label>
@@ -206,7 +206,7 @@ const BulkImport = () => {
       {results && (
         <div className="card">
           <h3 className="text-lg font-semibold mb-4"><UiBarChart3 className="erp-icon" aria-hidden="true"/> Import Results</h3>
-          
+
           <div className="grid grid-cols-2 gap-4 mb-4">
             <div className="card bg-green-50 border-green-200">
               <p className="text-3xl font-bold text-green-600">{results.success?.length || 0}</p>

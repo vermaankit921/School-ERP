@@ -1,8 +1,9 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { Calendar as UiCalendar, Save as UiSave } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
@@ -26,30 +27,25 @@ const Timetable = () => {
   const [timetable, setTimetable] = useState({});
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchClasses();
-    fetchTeachers();
-  }, []);
-
-  useEffect(() => {
-    if (selectedClass) fetchTimetable();
-  }, [selectedClass]);
-
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
       const res = await API.get('/classes');
       setClasses(res.data.data || []);
-    } catch (e) {}
-  };
+    } catch {
+        console.warn('Unable to load data in Timetable');
+      }
+  }
 
-  const fetchTeachers = async () => {
+  async function fetchTeachers() {
     try {
       const res = await API.get('/teachers');
       setTeachers(res.data.data || []);
-    } catch (e) {}
-  };
+    } catch {
+        console.warn('Unable to load data in Timetable');
+      }
+  }
 
-  const fetchTimetable = async () => {
+  const fetchTimetable = useCallback(async () => {
     setLoading(true);
     try {
       const res = await API.get(`/timetable/class/${selectedClass}`);
@@ -59,14 +55,24 @@ const Timetable = () => {
         formatted[day.day] = day.periods;
       });
       setTimetable(formatted);
-    } catch (e) {} finally { setLoading(false); }
-  };
+    } catch {
+        console.warn('Unable to load data in Timetable');
+      } finally { setLoading(false); }
+  }, [selectedClass]);
+
+  useEffect(() => {
+    return scheduleLoad(fetchClasses, fetchTeachers);
+  }, []);
+
+  useEffect(() => {
+    if (selectedClass) return scheduleLoad(fetchTimetable);
+  }, [fetchTimetable, selectedClass]);
 
   const updatePeriod = (day, periodNum, field, value) => {
     const dayPeriods = timetable[day] || [];
     const existing = dayPeriods.find(p => p.periodNumber === periodNum);
     const period = periods.find(p => p.num === periodNum);
-    
+
     let updated;
     if (existing) {
       updated = dayPeriods.map(p => p.periodNumber === periodNum ? { ...p, [field]: value } : p);
@@ -90,7 +96,7 @@ const Timetable = () => {
         periods: timetable[day] || [],
       });
       toast.success(`${day} timetable saved!`);
-    } catch (e) {
+    } catch {
       toast.error('Failed to save');
     }
   };

@@ -1,9 +1,10 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import EmptyArt from '../../components/EmptyArt';
 import { Activity as UiActivity, Inbox as UiInbox, Moon as UiMoon, Users as UiUsers } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
-import { useSocket } from '../../context/SocketContext';
+import { useSocket } from '../../context/SocketState';
 import API from '../../api/axios';
 
 const LiveActivity = () => {
@@ -11,43 +12,14 @@ const LiveActivity = () => {
   const [recentActivities, setRecentActivities] = useState([]);
   const [users, setUsers] = useState([]);
 
-  useEffect(() => {
-    fetchUsers();
-    
-    if (socket) {
-      // Listen for any activities
-      socket.on('new-notification', (notification) => {
-        setRecentActivities(prev => [{
-          ...notification,
-          time: new Date(),
-        }, ...prev].slice(0, 50));
-      });
-      
-      socket.on('new-announcement', (announcement) => {
-        setRecentActivities(prev => [{
-          ...announcement,
-          icon: '📢',
-          time: new Date(),
-        }, ...prev].slice(0, 50));
-      });
-    }
-    
-    return () => {
-      if (socket) {
-        socket.off('new-notification');
-        socket.off('new-announcement');
-      }
-    };
-  }, [socket]);
-
-  const fetchUsers = async () => {
+  async function fetchUsers() {
     try {
       const [students, teachers, parents] = await Promise.all([
         API.get('/students').catch(() => ({ data: { data: [] } })),
         API.get('/teachers').catch(() => ({ data: { data: [] } })),
         API.get('/parents').catch(() => ({ data: { data: [] } })),
       ]);
-      
+
       const allUsers = [];
       students.data.data?.forEach(s => allUsers.push({
         id: s.user?._id,
@@ -70,13 +42,45 @@ const LiveActivity = () => {
         role: 'parent',
         avatar: p.user?.name?.charAt(0),
       }));
-      
+
       setUsers(allUsers.filter(u => u.id));
-    } catch (e) {}
-  };
+    } catch {
+        console.warn('Unable to load data in LiveActivity');
+      }
+  }
+
+  useEffect(() => {
+    const cancelLoad = scheduleLoad(fetchUsers);
+
+    if (socket) {
+      // Listen for any activities
+      socket.on('new-notification', (notification) => {
+        setRecentActivities(prev => [{
+          ...notification,
+          time: new Date(),
+        }, ...prev].slice(0, 50));
+      });
+
+      socket.on('new-announcement', (announcement) => {
+        setRecentActivities(prev => [{
+          ...announcement,
+          icon: '📢',
+          time: new Date(),
+        }, ...prev].slice(0, 50));
+      });
+    }
+
+    return () => {
+      cancelLoad();
+      if (socket) {
+        socket.off('new-notification');
+        socket.off('new-announcement');
+      }
+    };
+  }, [socket]);
 
   const onlineUsersList = users.filter(u => onlineUsers.includes(u.id));
-  const offlineUsersList = users.filter(u => !onlineUsers.includes(u.id));
+
 
   const roleColors = {
     student: 'bg-blue-100 text-blue-700',
@@ -119,7 +123,7 @@ const LiveActivity = () => {
               Online Users ({onlineUsersList.length})
             </h3>
           </div>
-          
+
           {onlineUsersList.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <EmptyArt><UiMoon className="erp-icon" aria-hidden="true"/></EmptyArt>
@@ -151,7 +155,7 @@ const LiveActivity = () => {
         {/* Recent Activities */}
         <div className="card">
           <h3 className="font-bold text-lg mb-4"><UiActivity className="erp-icon" aria-hidden="true"/> Recent Activities</h3>
-          
+
           {recentActivities.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <EmptyArt><UiInbox className="erp-icon" aria-hidden="true"/></EmptyArt>
@@ -185,8 +189,8 @@ const LiveActivity = () => {
             const isOnline = onlineUsers.includes(user.id);
             return (
               <div key={user.id} className={`p-3 rounded-lg border-2 ${
-                isOnline 
-                  ? 'border-green-500 bg-green-50 dark:bg-green-900 dark:bg-opacity-20' 
+                isOnline
+                  ? 'border-green-500 bg-green-50 dark:bg-green-900 dark:bg-opacity-20'
                   : 'border-gray-200 dark:border-slate-700'
               }`}>
                 <div className="text-center">

@@ -28,23 +28,25 @@ const Assignments = () => {
     fetchClasses();
   }, []);
 
-  const fetchAssignments = async () => {
+  async function fetchAssignments() {
     try {
       const res = await API.get('/assignments');
       setAssignments(res.data.data || []);
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch assignments');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
       const res = await API.get('/classes');
       setClasses(res.data.data || []);
-    } catch (e) {}
-  };
+    } catch {
+        console.warn('Unable to load data in Assignments');
+      }
+  }
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -54,7 +56,7 @@ const Assignments = () => {
       setShowModal(false);
       fetchAssignments();
       setFormData({ title: '', description: '', subject: '', class: '', dueDate: '', totalMarks: 10 });
-    } catch (error) {
+    } catch {
       toast.error('Failed to create');
     }
   };
@@ -65,7 +67,7 @@ const Assignments = () => {
       await API.delete(`/assignments/${id}`);
       toast.success('Deleted');
       fetchAssignments();
-    } catch (e) {
+    } catch {
       toast.error('Failed to delete');
     }
   };
@@ -75,7 +77,7 @@ const Assignments = () => {
       const res = await API.get(`/assignments/${assignment._id}`);
       setSelectedAssignment(res.data.data);
       setShowSubmissions(true);
-    } catch (e) {
+    } catch {
       toast.error('Failed to load');
     }
   };
@@ -90,7 +92,7 @@ const Assignments = () => {
       });
       toast.success('Graded successfully!');
       viewSubmissions(selectedAssignment);
-    } catch (e) {
+    } catch {
       toast.error('Failed to grade');
     }
   };
@@ -254,7 +256,7 @@ const Assignments = () => {
                         </div>
                       )}
                     </div>
-                    
+
                     <div className="bg-gray-50 p-3 rounded-lg mb-3 text-sm">
                       <strong>Answer:</strong>
                       <p className="mt-1">{sub.content}</p>

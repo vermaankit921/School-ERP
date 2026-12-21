@@ -1,9 +1,10 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
 import { BarChart3 as UiBarChart3, BookOpen as UiBookOpen, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, Download as UiDownload, Eye as UiEye, FileText as UiFileText, Folder as UiFolder, Link2 as UiLink2, Plus as UiPlus, Save as UiSave, School as UiSchool, Trash2 as UiTrash2, User as UiUser, Video as UiVideo } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
@@ -17,7 +18,7 @@ const StudyMaterials = () => {
   const [filterClass, setFilterClass] = useState('');
   const [filterSubject, setFilterSubject] = useState('');
   const [filterType, setFilterType] = useState('');
-  
+
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
@@ -25,49 +26,51 @@ const StudyMaterials = () => {
     class: '', type: 'pdf', videoUrl: '', externalUrl: '', tags: '',
   });
 
-  useEffect(() => {
-    fetchClasses();
-  }, []);
-
-  useEffect(() => {
-    fetchMaterials();
-  }, [filterClass, filterSubject, filterType]);
-
-  const fetchClasses = async () => {
-    try {
-      const res = await API.get('/classes');
-      setClasses(res.data.data || []);
-    } catch (e) {}
-  };
-
-  const fetchMaterials = async () => {
+  const fetchMaterials = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
       if (filterClass) params.append('classId', filterClass);
       if (filterSubject) params.append('subject', filterSubject);
       if (filterType) params.append('type', filterType);
-      
+
       const res = await API.get(`/materials?${params}`);
       setMaterials(res.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch');
     } finally {
       setLoading(false);
     }
-  };
+  }, [filterClass, filterSubject, filterType]);
+
+  async function fetchClasses() {
+    try {
+      const res = await API.get('/classes');
+      setClasses(res.data.data || []);
+    } catch {
+        console.warn('Unable to load data in StudyMaterials');
+      }
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchClasses);
+  }, []);
+
+  useEffect(() => {
+    return scheduleLoad(fetchMaterials);
+  }, [fetchMaterials]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setUploading(true);
-    
+
     const data = new FormData();
     Object.keys(formData).forEach(key => {
       if (formData[key]) {
         data.append(key, formData[key]);
       }
     });
-    
+
     if (file) data.append('file', file);
 
     try {
@@ -82,7 +85,7 @@ const StudyMaterials = () => {
         class: '', type: 'pdf', videoUrl: '', externalUrl: '', tags: '',
       });
       setFile(null);
-    } catch (e) {
+    } catch {
       toast.error(e.response?.data?.message || 'Upload failed');
     } finally {
       setUploading(false);
@@ -95,7 +98,7 @@ const StudyMaterials = () => {
       await API.delete(`/materials/${id}`);
       toast.success('Deleted');
       fetchMaterials();
-    } catch (e) {
+    } catch {
       toast.error('Failed');
     }
   };
@@ -104,17 +107,17 @@ const StudyMaterials = () => {
 // SIMPLIFIED: Download function
 const handleDownload = (material) => {
   if (!material.fileUrl) return;
-  
+
   if (material.fileUrl.includes('cloudinary')) {
     let downloadUrl = material.fileUrl;
-    
+
     // Add fl_attachment to force download
     if (downloadUrl.includes('/raw/upload/')) {
       downloadUrl = downloadUrl.replace('/raw/upload/', '/raw/upload/fl_attachment/');
     } else if (downloadUrl.includes('/image/upload/')) {
       downloadUrl = downloadUrl.replace('/image/upload/', '/image/upload/fl_attachment/');
     }
-    
+
     // Open URL directly - it now has extension in URL itself
     const link = document.createElement('a');
     link.href = downloadUrl;
@@ -124,7 +127,7 @@ const handleDownload = (material) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    
+
     toast.success('Download started!');
   } else {
     window.open(`http://localhost:5000${material.fileUrl}`, '_blank');
@@ -349,11 +352,11 @@ const handleView = (material) => {
 
               <div className="border-t pt-4">
                 <p className="text-sm font-medium mb-2">Choose Upload Method:</p>
-                
+
                 <div>
                   <label className="block text-sm mb-1"><UiFolder className="erp-icon" aria-hidden="true"/> Upload File (PDF, Doc, Image, Video - max 50MB)</label>
                   <input aria-label="📁 Upload File (PDF, Doc, Image, Video - max 50MB)" type="file" onChange={(e) => setFile(e.target.files[0])}
-                    className="input-field" 
+                    className="input-field"
                     accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.mp4,.mov" />
                   {file && (
                     <p className="text-xs text-green-600 mt-1"><UiCheckCircle className="erp-icon" aria-hidden="true"/> {file.name} ({formatFileSize(file.size)})</p>

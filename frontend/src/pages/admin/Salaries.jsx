@@ -14,9 +14,9 @@ const Salaries = () => {
   const [stats, setStats] = useState({});
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  
+
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  
+
   const [formData, setFormData] = useState({
     teacher: '', month: months[new Date().getMonth()], year: new Date().getFullYear(),
     basicSalary: 0, hra: 0, transportAllowance: 0, medicalAllowance: 0, bonus: 0,
@@ -28,21 +28,23 @@ const Salaries = () => {
     fetchTeachers();
   }, []);
 
-  const fetchSalaries = async () => {
+  async function fetchSalaries() {
     try {
       const res = await API.get('/salary');
       setSalaries(res.data.data || []);
       setStats(res.data.stats || {});
-    } catch (e) { toast.error('Failed to fetch'); }
+    } catch { toast.error('Failed to fetch'); }
     finally { setLoading(false); }
-  };
+  }
 
-  const fetchTeachers = async () => {
+  async function fetchTeachers() {
     try {
       const res = await API.get('/teachers');
       setTeachers(res.data.data || []);
-    } catch (e) {}
-  };
+    } catch {
+        console.warn('Unable to load data in Salaries');
+      }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -56,7 +58,7 @@ const Salaries = () => {
         basicSalary: 0, hra: 0, transportAllowance: 0, medicalAllowance: 0, bonus: 0,
         pf: 0, tax: 0, leaveDeduction: 0, otherDeductions: 0,
       });
-    } catch (e) {
+    } catch {
       toast.error(e.response?.data?.message || 'Failed');
     }
   };
@@ -67,7 +69,7 @@ const Salaries = () => {
       await API.put(`/salary/${id}`, { status: 'paid', paymentMethod: 'bank_transfer' });
       toast.success('Marked as paid!');
       fetchSalaries();
-    } catch (e) { toast.error('Failed'); }
+    } catch { toast.error('Failed'); }
   };
 
   const handleTeacherSelect = (teacherId) => {

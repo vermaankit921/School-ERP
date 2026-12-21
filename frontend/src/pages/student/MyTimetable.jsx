@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -9,17 +10,19 @@ const MyTimetable = () => {
   const [timetable, setTimetable] = useState({});
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { fetchTimetable(); }, []);
-
-  const fetchTimetable = async () => {
+  async function fetchTimetable() {
     try {
       const res = await API.get('/timetable/my-timetable');
       const data = res.data.data || [];
       const formatted = {};
       data.forEach(day => { formatted[day.day] = day.periods.sort((a,b) => a.periodNumber - b.periodNumber); });
       setTimetable(formatted);
-    } catch (e) {} finally { setLoading(false); }
-  };
+    } catch {
+        console.warn('Unable to load data in MyTimetable');
+      } finally { setLoading(false); }
+  }
+
+  useEffect(() => { return scheduleLoad(fetchTimetable); }, []);
 
   const today = days[new Date().getDay() - 1];
 

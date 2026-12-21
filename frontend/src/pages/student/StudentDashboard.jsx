@@ -1,25 +1,19 @@
 import { formatClass } from '../../utils/classLabel';
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
-import { useAuth } from '../../context/AuthContext';
-import API from '../../api/axios';
-import {
-  CheckCircle2, Award, Trophy, DollarSign, TrendingUp,
-  Calendar, Clock, MapPin, User, BookOpen, FileText,
-  ArrowUpRight, ChevronRight, Bell, GraduationCap,
-  Target, Zap, Star, BarChart3, Sparkles
-} from 'lucide-react';
+import { useAuth } from '../../context/AuthState';
+
+import { CheckCircle2, Award, Trophy, DollarSign, TrendingUp, Calendar, Clock, MapPin, User, BookOpen, FileText, ArrowUpRight, ChevronRight, Target, Zap, Star, BarChart3, Sparkles } from 'lucide-react';
 
 const StudentDashboard = () => {
   const { user, profile } = useAuth();
-  const [stats, setStats] = useState({
+  const stats = {
     attendance: 92,
     grade: 'A+',
     rank: 3,
     pendingFees: 0,
-  });
+  };
 
   const statCards = [
     {
@@ -88,7 +82,7 @@ const StudentDashboard = () => {
 
   return (
     <Layout>
-      <Navbar 
+      <Navbar
         title={`Welcome back, ${user?.name?.split(' ')[0] || 'Student'}`}
         subtitle={`${formatClass(profile?.class?.name, profile?.section)} · Ready to learn today?`}
       />
@@ -100,7 +94,7 @@ const StudentDashboard = () => {
           <div className="absolute inset-0 bg-gradient-to-br from-indigo-600/20 via-purple-600/20 to-pink-600/20"></div>
           <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600/30 rounded-full filter blur-3xl animate-blob"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-600/30 rounded-full filter blur-3xl animate-blob" style={{ animationDelay: '2s' }}></div>
-          
+
           <div className="relative p-8 flex items-center justify-between flex-wrap gap-6">
             <div className="flex items-center gap-6">
               {/* Avatar */}
@@ -150,15 +144,15 @@ const StudentDashboard = () => {
         {statCards.map((stat, i) => {
           const Icon = stat.icon;
           return (
-            <Link 
-              key={i} 
+            <Link
+              key={i}
               to={stat.link}
               className="group relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl"
               style={{ boxShadow: `0 0 40px -10px rgba(0,0,0,0.5)` }}
             >
               {/* Glow effect on hover */}
               <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-500`}></div>
-              
+
               {/* Corner decoration */}
               <div className={`absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br ${stat.gradient} rounded-full filter blur-3xl opacity-20 group-hover:opacity-40 transition-opacity duration-500`}></div>
 
@@ -169,10 +163,10 @@ const StudentDashboard = () => {
                   </div>
                   <ArrowUpRight className="w-4 h-4 text-slate-600 group-hover:text-white group-hover:scale-125 transition-all" />
                 </div>
-                
+
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">{stat.label}</p>
                 <p className="text-3xl font-bold text-white mb-3">{stat.value}</p>
-                
+
                 <div className="flex items-center gap-2">
                   <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-gradient-to-r ${stat.gradient} text-white`}>
                     <TrendingUp className="w-3 h-3" />
@@ -191,7 +185,7 @@ const StudentDashboard = () => {
         {/* Today's Schedule - 2 cols */}
         <div className="lg:col-span-2 relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 p-6">
           <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 rounded-full filter blur-3xl"></div>
-          
+
           <div className="relative">
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -208,11 +202,11 @@ const StudentDashboard = () => {
 
             <div className="space-y-3">
               {todayClasses.map((cls, i) => (
-                <div 
-                  key={i} 
+                <div
+                  key={i}
                   className={`group relative overflow-hidden rounded-xl p-4 transition-all duration-300 hover:-translate-x-1 ${
-                    cls.status === 'break' 
-                      ? 'bg-yellow-500/10 border border-yellow-500/20' 
+                    cls.status === 'break'
+                      ? 'bg-yellow-500/10 border border-yellow-500/20'
                       : cls.status === 'ongoing'
                       ? 'bg-slate-800 border-2 border-blue-500/50 shadow-lg shadow-blue-500/20'
                       : 'bg-slate-800/50 border border-slate-700 hover:bg-slate-800 hover:border-slate-600'
@@ -228,7 +222,7 @@ const StudentDashboard = () => {
                   <div className="flex items-center gap-4">
                     {/* Time */}
                     <div className={`w-20 text-center flex-shrink-0 py-2 rounded-lg ${
-                      cls.status === 'break' 
+                      cls.status === 'break'
                         ? 'bg-yellow-500/20 text-yellow-400'
                         : 'bg-slate-950 text-white'
                     }`}>
@@ -277,7 +271,7 @@ const StudentDashboard = () => {
         {/* Assignments Sidebar */}
         <div className="relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 p-6">
           <div className="absolute top-0 right-0 w-48 h-48 bg-purple-600/10 rounded-full filter blur-3xl"></div>
-          
+
           <div className="relative">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2">
@@ -291,7 +285,7 @@ const StudentDashboard = () => {
 
             <div className="space-y-3 mb-4">
               {assignments.map((assignment, i) => (
-                <div 
+                <div
                   key={i}
                   className={`group relative overflow-hidden rounded-xl p-4 transition-all duration-300 cursor-pointer ${
                     assignment.priority === 'urgent'
@@ -320,7 +314,7 @@ const StudentDashboard = () => {
               ))}
             </div>
 
-            <Link 
+            <Link
               to="/student/assignments"
               className="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/50 group"
             >
@@ -336,7 +330,7 @@ const StudentDashboard = () => {
         {/* Recent Marks - 2 cols */}
         <div className="lg:col-span-2 relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 p-6">
           <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-600/10 rounded-full filter blur-3xl"></div>
-          
+
           <div className="relative">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2">
@@ -358,7 +352,7 @@ const StudentDashboard = () => {
                   orange: 'from-orange-500 to-red-600',
                 };
                 return (
-                  <div 
+                  <div
                     key={i}
                     className="group relative overflow-hidden rounded-xl p-5 bg-slate-800/50 border border-slate-700 hover:border-slate-600 transition-all duration-300 hover:-translate-y-0.5"
                   >
@@ -377,7 +371,7 @@ const StudentDashboard = () => {
 
                     {/* Progress bar */}
                     <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
-                      <div 
+                      <div
                         className={`h-full bg-gradient-to-r ${colors[mark.color]} transition-all duration-1000 group-hover:animate-pulse`}
                         style={{ width: `${percentage}%` }}
                       ></div>
@@ -393,7 +387,7 @@ const StudentDashboard = () => {
         {/* Quick Links */}
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 p-6">
           <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full filter blur-3xl"></div>
-          
+
           <div className="relative">
             <div className="flex items-center gap-2 mb-6">
               <Target className="w-5 h-5 text-white" />

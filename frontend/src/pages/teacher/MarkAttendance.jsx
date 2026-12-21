@@ -1,5 +1,6 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
@@ -15,29 +16,16 @@ const MarkAttendance = () => {
   const [saving, setSaving] = useState(false);
   const [hasExistingData, setHasExistingData] = useState(false);
 
-  useEffect(() => {
-    fetchClasses();
-  }, []);
-
-  useEffect(() => {
-    if (selectedClass) {
-      loadClassData();
-    } else {
-      setStudents([]);
-      setAttendance({});
-    }
-  }, [selectedClass, date]);
-
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
       const res = await API.get('/classes');
       setClasses(res.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch classes');
     }
-  };
+  }
 
-  const loadClassData = async () => {
+  const loadClassData = useCallback(async () => {
     setLoading(true);
     setHasExistingData(false);
 
@@ -69,17 +57,27 @@ const MarkAttendance = () => {
           setHasExistingData(true);
           toast.success(`📥 Loaded existing attendance for ${new Date(date).toLocaleDateString()}`);
         }
-      } catch (e) {
+      } catch {
         // No existing attendance is fine
       }
 
       setAttendance(initial);
-    } catch (error) {
+    } catch {
       toast.error('Failed to load data');
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedClass, date]);
+
+  useEffect(() => {
+    return scheduleLoad(fetchClasses);
+  }, []);
+
+  useEffect(() => {
+    if (selectedClass) {
+      return scheduleLoad(loadClassData);
+    }
+  }, [loadClassData, selectedClass]);
 
   const handleStatusChange = (studentId, status) => {
     setAttendance(prev => ({ ...prev, [studentId]: status }));
@@ -144,7 +142,7 @@ const MarkAttendance = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">📚 Select Class</label>
-            <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className="input-field">
+            <select value={selectedClass} onChange={(e) => { setSelectedClass(e.target.value); setStudents([]); setAttendance({}); }} className="input-field">
               <option value="">-- Choose Class --</option>
               {classes.map(c => (
                 <option key={c._id} value={c._id}>{formatClass(c.name, c.section)}</option>

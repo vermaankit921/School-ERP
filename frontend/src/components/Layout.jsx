@@ -2,7 +2,7 @@ import { useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import QuickActions from './QuickActions';
 import AdminShell from './AdminShell';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthState';
 
 const Layout = ({ children }) => {
   const location = useLocation();

@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -11,28 +12,29 @@ const MyBooks = () => {
   const [activeTab, setActiveTab] = useState('my');
   const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    fetchMyBooks();
-    fetchAllBooks();
-  }, []);
-
-  const fetchMyBooks = async () => {
+  async function fetchMyBooks() {
     try {
       const res = await API.get('/books/my-books');
       setBooks(res.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const fetchAllBooks = async () => {
+  async function fetchAllBooks() {
     try {
       const res = await API.get('/books');
       setAllBooks(res.data.data || []);
-    } catch (e) {}
-  };
+    } catch {
+        console.warn('Unable to load data in MyBooks');
+      }
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchMyBooks, fetchAllBooks);
+  }, []);
 
   const filtered = allBooks.filter(b =>
     b.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -75,7 +77,7 @@ const MyBooks = () => {
                     <h3 className="font-bold">{book.title}</h3>
                     <p className="text-sm text-gray-600">{book.author}</p>
                     <p className="text-xs text-gray-500 mt-1">
-                      Issued: {new Date(book.issuedDate).toLocaleDateString()} • 
+                      Issued: {new Date(book.issuedDate).toLocaleDateString()} •
                       Due: {new Date(book.dueDate).toLocaleDateString()}
                     </p>
                   </div>

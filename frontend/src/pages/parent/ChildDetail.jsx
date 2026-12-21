@@ -1,8 +1,9 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '../../components/Layout';
-import Navbar from '../../components/Navbar';
+
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
 import {
@@ -17,7 +18,7 @@ const ChildDetail = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
-  
+
   const [child, setChild] = useState(null);
   const [attendance, setAttendance] = useState({ summary: {}, data: [] });
   const [results, setResults] = useState({ summary: {}, data: [] });
@@ -25,11 +26,7 @@ const ChildDetail = () => {
   const [timetable, setTimetable] = useState([]);
   const [assignments, setAssignments] = useState([]);
 
-  useEffect(() => {
-    fetchChildData();
-  }, [childId]);
-
-  const fetchChildData = async () => {
+  const fetchChildData = useCallback(async () => {
     try {
       // Fetch child details first
       const childRes = await API.get(`/parents/my-child/${childId}`);
@@ -46,7 +43,7 @@ const ChildDetail = () => {
       setAttendance(attendanceRes.data);
       setResults(resultsRes.data);
       setFees(feesRes.data);
-      
+
       // Filter assignments for this child's class
       const childClass = childRes.data.data?.class?._id;
       const childAssignments = (assignmentsRes.data.data || []).filter(
@@ -59,7 +56,9 @@ const ChildDetail = () => {
         try {
           const ttRes = await API.get(`/timetable/class/${childClass}`);
           setTimetable(ttRes.data.data || []);
-        } catch (e) {}
+        } catch {
+        console.warn('Unable to load data in ChildDetail');
+      }
       }
     } catch (error) {
       toast.error('Failed to load child data');
@@ -67,7 +66,11 @@ const ChildDetail = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [childId]);
+
+  useEffect(() => {
+    return scheduleLoad(fetchChildData);
+  }, [fetchChildData]);
 
   if (loading) {
     return <Layout><div className="card text-center py-16">Loading...</div></Layout>;
@@ -286,8 +289,8 @@ const ChildDetail = () => {
                   <div key={record._id} className="flex justify-between items-center p-3 border border-gray-100 rounded-lg hover:shadow-sm">
                     <div>
                       <p className="font-medium">
-                        {new Date(record.date).toLocaleDateString('en-US', { 
-                          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+                        {new Date(record.date).toLocaleDateString('en-US', {
+                          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
                         })}
                       </p>
                       {record.remark && <p className="text-xs text-gray-500">{record.remark}</p>}
@@ -483,7 +486,7 @@ const ChildDetail = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {assignments.map(a => {
-                const mySubmission = a.submissions?.find(s => 
+                const mySubmission = a.submissions?.find(s =>
                   s.student?.toString() === childId || s.student?._id?.toString() === childId
                 );
                 const isOverdue = new Date(a.dueDate) < new Date();

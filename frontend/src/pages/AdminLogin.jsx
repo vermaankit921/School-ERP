@@ -1,14 +1,14 @@
 // frontend/src/pages/AdminLogin.jsx
 import { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthState';
 import API from '../api/axios';
 import toast from 'react-hot-toast';
 import {
   School, Mail, Lock, Eye, EyeOff, ArrowRight,
   UserCog, ShieldCheck, Sun, Moon, FileQuestion, ArrowLeft
 } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeState';
 import LoginGrid from './LoginGrid';
 import './login-screen.css';
 import './admin-entry.css';

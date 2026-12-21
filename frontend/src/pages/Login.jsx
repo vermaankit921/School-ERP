@@ -1,11 +1,11 @@
 // frontend/src/pages/Login.jsx
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthState';
 import API from '../api/axios';
 import toast from 'react-hot-toast';
-import { 
-  School, Mail, Lock, Eye, EyeOff, ArrowRight, 
+import {
+  School, Mail, Lock, Eye, EyeOff, ArrowRight,
   Users, BookOpen, UserCircle, Sun, Moon, ArrowUpRight,
   Sparkles, Check
 } from 'lucide-react';

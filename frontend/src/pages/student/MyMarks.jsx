@@ -1,10 +1,11 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthState';
 import { generateReportCard } from '../../utils/pdfGenerator';
 
 const MyMarks = () => {
@@ -15,11 +16,7 @@ const MyMarks = () => {
   const [summary, setSummary] = useState({});
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchResults();
-  }, []);
-
-  const fetchResults = async () => {
+  async function fetchResults() {
     try {
 
       const res = await API.get('/exams/my-results');
@@ -27,7 +24,7 @@ const MyMarks = () => {
       setResults(res.data.data || []);
       setSummary(res.data.summary || {});
 
-    } catch (error) {
+    } catch {
 
       toast.error('Failed to fetch results');
 
@@ -36,7 +33,11 @@ const MyMarks = () => {
       setLoading(false);
 
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchResults);
+  }, []);
 
   const gradeColors = {
     'A+': 'bg-green-500 text-white',

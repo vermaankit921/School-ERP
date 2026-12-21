@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +8,7 @@ import Navbar from '../../components/Navbar';
 
 import API from '../../api/axios';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthState';
 
 import toast from 'react-hot-toast';
 
@@ -21,11 +22,7 @@ const ParentDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [notices, setNotices] = useState([]);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  async function fetchData() {
 
     try {
 
@@ -47,7 +44,7 @@ const ParentDashboard = () => {
         (noticesRes.data.data || []).slice(0, 5)
       );
 
-    } catch (e) {
+    } catch {
 
       toast.error('Failed to load data');
 
@@ -56,7 +53,11 @@ const ParentDashboard = () => {
       setLoading(false);
 
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchData);
+  }, []);
 
   const gradients = [
     'from-blue-500 to-blue-700',

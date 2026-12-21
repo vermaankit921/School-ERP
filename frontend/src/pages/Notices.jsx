@@ -7,7 +7,7 @@ import Layout from '../components/Layout';
 import Navbar from '../components/Navbar';
 import API from '../api/axios';
 import toast from 'react-hot-toast';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthState';
 
 const Notices = () => {
   const { user } = useAuth();
@@ -26,16 +26,16 @@ const Notices = () => {
     fetchNotices();
   }, []);
 
-  const fetchNotices = async () => {
+  async function fetchNotices() {
     try {
       const res = await API.get('/notices');
       setNotices(res.data.data || []);
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch notices');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,7 +45,7 @@ const Notices = () => {
       setShowModal(false);
       fetchNotices();
       setFormData({ title: '', description: '', type: 'general', targetAudience: ['all'], isPinned: false });
-    } catch (error) {
+    } catch {
       toast.error('Failed to post notice');
     }
   };
@@ -56,7 +56,7 @@ const Notices = () => {
       await API.delete(`/notices/${id}`);
       toast.success('Notice deleted');
       fetchNotices();
-    } catch (error) {
+    } catch {
       toast.error('Failed to delete');
     }
   };

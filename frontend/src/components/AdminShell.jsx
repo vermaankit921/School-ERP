@@ -6,9 +6,9 @@ import {
   FileBadge, Bell, Upload, Activity, BarChart3, UserCircle, LogOut, Award,
   TrendingUp, Calendar, Menu, X, CalendarClock, Clock, AlertCircle, Sun, Moon,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
-import { useSocket } from '../context/SocketContext';
+import { useAuth } from '../context/AuthState';
+import { useTheme } from '../context/ThemeState';
+import { useSocket } from '../context/SocketState';
 import GlobalSearch from './GlobalSearch';
 import NotificationBell from './NotificationBell';
 import DecisionDialog from './DecisionDialog';

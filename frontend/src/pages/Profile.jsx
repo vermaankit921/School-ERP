@@ -4,7 +4,7 @@ import Layout from '../components/Layout';
 import Navbar from '../components/Navbar';
 import API from '../api/axios';
 import toast from 'react-hot-toast';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthState';
 
 const Profile = () => {
   const { user, profile, login } = useAuth();
@@ -41,12 +41,12 @@ const Profile = () => {
       const res = await API.post('/auth/upload-photo', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      
+
       // Update user in context
       const updatedUser = { ...user, profileImage: res.data.profileImage };
       const token = sessionStorage.getItem('token');
       login(updatedUser, token, profile);
-      
+
       toast.success('📸 Profile photo updated!');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Upload failed');
@@ -69,7 +69,7 @@ const Profile = () => {
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
-    
+
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       return toast.error('Passwords do not match');
     }
@@ -107,7 +107,7 @@ const Profile = () => {
           {/* Photo with Upload */}
           <div className="relative group">
             {user?.profileImage ? (
-  <img 
+  <img
     src={user.profileImage.includes('cloudinary') ? user.profileImage : `${BACKEND_URL}${user.profileImage}`}
     alt={user.name}
     className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-xl"
@@ -120,16 +120,16 @@ const Profile = () => {
             <div className={`w-32 h-32 rounded-full bg-white bg-opacity-30 flex items-center justify-center text-5xl font-bold border-4 border-white shadow-xl ${user?.profileImage ? 'hidden' : 'flex'}`}>
               {user?.name?.charAt(0).toUpperCase()}
             </div>
-            
+
             {/* Upload Button */}
-            <button 
+            <button
               aria-label="Upload profile photo" onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
               className="absolute bottom-0 right-0 w-10 h-10 bg-white text-gray-800 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
               title="Change photo">
               {uploading ? '…' : adminView ? <Camera size={16}/> : '📷'}
             </button>
-            <input 
+            <input
               ref={fileInputRef}
               type="file"
               accept="image/*"

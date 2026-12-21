@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +10,7 @@ import API from '../../api/axios';
 
 import toast from 'react-hot-toast';
 
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthState';
 
 const MyChildren = () => {
 
@@ -20,11 +21,7 @@ const MyChildren = () => {
   const [children, setChildren] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchChildren();
-  }, []);
-
-  const fetchChildren = async () => {
+  async function fetchChildren() {
 
     try {
 
@@ -32,7 +29,7 @@ const MyChildren = () => {
 
       setChildren(res.data.data || []);
 
-    } catch (error) {
+    } catch {
 
       toast.error('Failed to fetch children');
 
@@ -41,7 +38,11 @@ const MyChildren = () => {
       setLoading(false);
 
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchChildren);
+  }, []);
 
   const gradients = [
     'from-blue-500 to-blue-700',

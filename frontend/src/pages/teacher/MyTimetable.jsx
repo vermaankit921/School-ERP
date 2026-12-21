@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
@@ -13,11 +14,7 @@ const MyTimetable = () => {
 
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-  useEffect(() => {
-    fetchTimetable();
-  }, []);
-
-  const fetchTimetable = async () => {
+  async function fetchTimetable() {
     try {
       // Get teacher's classes and find their schedule
       const teacherRes = await API.get('/auth/me');
@@ -32,7 +29,7 @@ const MyTimetable = () => {
         try {
           const ttRes = await API.get(`/timetable/class/${cls._id}`);
           const dayData = ttRes.data.data || [];
-          
+
           dayData.forEach(day => {
             day.periods?.forEach(period => {
               if (period.teacher?._id === teacherId || period.teacher === teacherId) {
@@ -45,16 +42,22 @@ const MyTimetable = () => {
               }
             });
           });
-        } catch (e) {}
+        } catch {
+        console.warn('Unable to load data in MyTimetable');
+      }
       }
 
       setTimetable(teacherSchedule);
-    } catch (e) {
+    } catch {
       toast.error('Failed to load timetable');
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    return scheduleLoad(fetchTimetable);
+  }, []);
 
   const getDaySchedule = (day) => {
     return timetable
@@ -77,8 +80,8 @@ const MyTimetable = () => {
             return (
               <button key={day} onClick={() => setActiveDay(day)}
                 className={`flex-1 min-w-[100px] py-3 px-4 rounded-lg font-medium text-sm transition-all ${
-                  activeDay === day 
-                    ? 'bg-indigo-600 text-white shadow-md' 
+                  activeDay === day
+                    ? 'bg-indigo-600 text-white shadow-md'
                     : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}>
                 <div>{day}</div>

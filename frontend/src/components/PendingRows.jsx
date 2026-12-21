@@ -1,4 +1,4 @@
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthState';
 
 export default function PendingRows({dashboard=false,compact=false}) {
   const {user} = useAuth();

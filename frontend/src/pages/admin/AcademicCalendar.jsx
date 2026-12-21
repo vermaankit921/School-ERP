@@ -1,12 +1,13 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { decide } from '../../components/decision';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
-import { 
+import {
   ChevronLeft, ChevronRight, Plus, X, Calendar as CalendarIcon,
   Trash2, Edit2
 } from 'lucide-react';
@@ -25,21 +26,21 @@ const AcademicCalendar = () => {
     affectedRoles: ['all'],
   });
 
-  useEffect(() => {
-    fetchHolidays();
-  }, [currentDate]);
-
-  const fetchHolidays = async () => {
+  const fetchHolidays = useCallback(async () => {
     setLoading(true);
     try {
       const res = await API.get(`/holidays/calendar?month=${currentDate.getMonth()}&year=${currentDate.getFullYear()}`);
       setHolidays(res.data.data.holidays || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to load holidays');
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentDate]);
+
+  useEffect(() => {
+    return scheduleLoad(fetchHolidays);
+  }, [fetchHolidays]);
 
   const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'];
@@ -69,20 +70,20 @@ const AcademicCalendar = () => {
   const getHolidaysForDate = (day) => {
     const targetDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
     targetDate.setHours(12, 0, 0, 0); // Set to noon to avoid timezone issues
-    
+
     return holidays.filter(h => {
       const start = new Date(h.startDate);
       start.setHours(0, 0, 0, 0);
       const end = new Date(h.endDate);
       end.setHours(23, 59, 59, 999);
-      
+
       return targetDate >= start && targetDate <= end;
     });
   };
 
   const handleDateClick = (day) => {
     const dayHolidays = getHolidaysForDate(day);
-    
+
     if (dayHolidays.length > 0) {
       // Show holiday detail
       setSelectedHoliday(dayHolidays[0]);
@@ -113,7 +114,7 @@ const AcademicCalendar = () => {
       setShowModal(false);
       fetchHolidays();
       resetForm();
-    } catch (e) {
+    } catch {
       toast.error('Failed to save');
     }
   };
@@ -140,7 +141,7 @@ const AcademicCalendar = () => {
       toast.success('Deleted');
       setSelectedHoliday(null);
       fetchHolidays();
-    } catch (e) {
+    } catch {
       toast.error('Failed');
     }
   };
@@ -208,7 +209,7 @@ const AcademicCalendar = () => {
                 currentDate.getMonth() === today.getMonth() &&
                 currentDate.getFullYear() === today.getFullYear();
               const isSunday = (firstDay + i) % 7 === 0;
-              const hasHoliday = dayHolidays.length > 0;
+
 
               return (
                 <div
@@ -217,8 +218,8 @@ const AcademicCalendar = () => {
                   onKeyDown={e => { if (["Enter", " "].includes(e.key)) { e.preventDefault(); handleDateClick(day); } }}
                   onClick={() => handleDateClick(day)}
                   className={`h-24 p-2 rounded-lg border cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 ${
-                    isToday 
-                      ? 'bg-indigo-50 border-indigo-300 dark:bg-indigo-900/20' 
+                    isToday
+                      ? 'bg-indigo-50 border-indigo-300 dark:bg-indigo-900/20'
                       : 'border-slate-200 dark:border-slate-700 hover:border-indigo-300'
                   } ${isSunday ? 'bg-red-50/30 dark:bg-red-900/10' : ''}`}
                 >
@@ -274,7 +275,7 @@ const AcademicCalendar = () => {
             <div className="text-center py-12">
               <EmptyArt><CalendarIcon/></EmptyArt>
               <p className="text-sm text-slate-500">No holidays this month</p>
-              <button onClick={() => { resetForm(); setShowModal(true); }} 
+              <button onClick={() => { resetForm(); setShowModal(true); }}
                 className="text-sm text-indigo-600 hover:underline mt-2">
                 + Add first holiday
               </button>
@@ -289,10 +290,10 @@ const AcademicCalendar = () => {
                       <p className="font-semibold text-sm text-slate-900 dark:text-white truncate">{holiday.title}</p>
                       <p className="text-xs text-slate-500 mt-0.5">
                         {new Date(holiday.startDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
-                        {holiday.startDate !== holiday.endDate && 
+                        {holiday.startDate !== holiday.endDate &&
                           ` - ${new Date(holiday.endDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}`}
                       </p>
-                      <span className="text-xs px-2 py-0.5 rounded-full text-white mt-1 inline-block font-medium" 
+                      <span className="text-xs px-2 py-0.5 rounded-full text-white mt-1 inline-block font-medium"
                         style={{ background: holiday.color }}>
                         {typeLabels[holiday.type]}
                       </span>
@@ -326,7 +327,7 @@ const AcademicCalendar = () => {
               </div>
               <div className="flex-1">
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">{selectedHoliday.title}</h3>
-                <span className="text-xs px-2 py-1 rounded-full text-white mt-1 inline-block font-medium" 
+                <span className="text-xs px-2 py-1 rounded-full text-white mt-1 inline-block font-medium"
                   style={{ background: selectedHoliday.color }}>
                   {typeLabels[selectedHoliday.type]}
                 </span>
@@ -344,13 +345,13 @@ const AcademicCalendar = () => {
 
             <div className="space-y-2 text-sm text-slate-600 dark:text-slate-400 mb-6">
               <p>
-                <strong>From:</strong> {new Date(selectedHoliday.startDate).toLocaleDateString('en-US', { 
-                  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+                <strong>From:</strong> {new Date(selectedHoliday.startDate).toLocaleDateString('en-US', {
+                  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
                 })}
               </p>
               <p>
-                <strong>To:</strong> {new Date(selectedHoliday.endDate).toLocaleDateString('en-US', { 
-                  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+                <strong>To:</strong> {new Date(selectedHoliday.endDate).toLocaleDateString('en-US', {
+                  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
                 })}
               </p>
             </div>

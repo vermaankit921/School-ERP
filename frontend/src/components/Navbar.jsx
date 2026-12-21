@@ -1,6 +1,6 @@
-import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
-import { useSocket } from '../context/SocketContext';
+import { useAuth } from '../context/AuthState';
+import { useTheme } from '../context/ThemeState';
+import { useSocket } from '../context/SocketState';
 
 import { Moon, Sun } from 'lucide-react';
 

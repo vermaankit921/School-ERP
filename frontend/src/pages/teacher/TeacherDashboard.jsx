@@ -1,9 +1,9 @@
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthState';
 
 const TeacherDashboard = () => {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
 
   const stats = [
     { label: 'My Classes', value: '5', icon: '🏫', color: 'bg-blue-50 text-blue-600' },

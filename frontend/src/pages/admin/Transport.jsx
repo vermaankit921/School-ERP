@@ -16,7 +16,7 @@ const Transport = () => {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedBus, setSelectedBus] = useState(null);
   const [studentToAssign, setStudentToAssign] = useState('');
-  
+
   const [formData, setFormData] = useState({
     busNumber: '', routeName: '', driverName: '', driverPhone: '',
     driverLicense: '', capacity: 40, monthlyFee: 0,
@@ -29,20 +29,22 @@ const Transport = () => {
     fetchStudents();
   }, []);
 
-  const fetchBuses = async () => {
+  async function fetchBuses() {
     try {
       const res = await API.get('/transport');
       setBuses(res.data.data || []);
-    } catch (e) { toast.error('Failed'); }
+    } catch { toast.error('Failed'); }
     finally { setLoading(false); }
-  };
+  }
 
-  const fetchStudents = async () => {
+  async function fetchStudents() {
     try {
       const res = await API.get('/students');
       setStudents(res.data.data || []);
-    } catch (e) {}
-  };
+    } catch {
+        console.warn('Unable to load data in Transport');
+      }
+  }
 
   const addStop = () => {
     setFormData({
@@ -74,7 +76,7 @@ const Transport = () => {
         startTime: '07:00', endTime: '15:00',
         stops: [{ stopName: '', arrivalTime: '', departureTime: '' }],
       });
-    } catch (e) {
+    } catch {
       toast.error(e.response?.data?.message || 'Failed');
     }
   };
@@ -87,7 +89,7 @@ const Transport = () => {
       setShowAssignModal(false);
       setStudentToAssign('');
       fetchBuses();
-    } catch (e) { toast.error('Failed'); }
+    } catch { toast.error('Failed'); }
   };
 
   const handleRemoveStudent = async (busId, studentId) => {
@@ -96,7 +98,7 @@ const Transport = () => {
       await API.post(`/transport/${busId}/remove`, { studentId });
       toast.success('Removed');
       fetchBuses();
-    } catch (e) { toast.error('Failed'); }
+    } catch { toast.error('Failed'); }
   };
 
   const handleDelete = async (id) => {
@@ -105,7 +107,7 @@ const Transport = () => {
       await API.delete(`/transport/${id}`);
       toast.success('Deleted');
       fetchBuses();
-    } catch (e) { toast.error('Failed'); }
+    } catch { toast.error('Failed'); }
   };
 
   return (

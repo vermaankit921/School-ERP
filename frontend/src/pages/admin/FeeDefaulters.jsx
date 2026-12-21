@@ -1,3 +1,4 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
@@ -6,15 +7,11 @@ import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
-import { 
-  AlertTriangle, Phone, Mail, Send, Filter, Download,
-  DollarSign, Users, Clock, TrendingUp
-} from 'lucide-react';
-import { generateFeeReceipt } from '../../utils/pdfGenerator';
+import { AlertTriangle, Phone, Mail, Send, Filter, DollarSign, Clock } from 'lucide-react';
+
 
 const FeeDefaulters = () => {
   const [defaulters, setDefaulters] = useState([]);
-  const [filteredDefaulters, setFilteredDefaulters] = useState([]);
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterClass, setFilterClass] = useState('');
@@ -22,15 +19,7 @@ const FeeDefaulters = () => {
   const [stats, setStats] = useState({ total: 0, amount: 0, students: 0 });
   const [selectedStudents, setSelectedStudents] = useState([]);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    applyFilters();
-  }, [defaulters, filterClass, filterDays]);
-
-  const fetchData = async () => {
+  async function fetchData() {
     try {
       const [feesRes, classesRes] = await Promise.all([
         API.get('/fees'),
@@ -49,7 +38,7 @@ const FeeDefaulters = () => {
       unpaidFees.forEach(fee => {
         const studentId = fee.student?._id;
         if (!studentId) return;
-        
+
         if (!studentMap[studentId]) {
           studentMap[studentId] = {
             student: fee.student,
@@ -58,10 +47,10 @@ const FeeDefaulters = () => {
             oldestDue: fee.dueDate,
           };
         }
-        
+
         studentMap[studentId].fees.push(fee);
         studentMap[studentId].totalAmount += fee.amount;
-        
+
         if (new Date(fee.dueDate) < new Date(studentMap[studentId].oldestDue)) {
           studentMap[studentId].oldestDue = fee.dueDate;
         }
@@ -84,14 +73,20 @@ const FeeDefaulters = () => {
         amount: totalAmount,
         students: defaultersList.length,
       });
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const applyFilters = () => {
+  useEffect(() => {
+    return scheduleLoad(fetchData);
+  }, []);
+
+  const filteredDefaulters = applyFilters();
+
+  function applyFilters() {
     let filtered = [...defaulters];
 
     if (filterClass) {
@@ -103,24 +98,13 @@ const FeeDefaulters = () => {
       filtered = filtered.filter(d => d.daysOverdue >= days);
     }
 
-    setFilteredDefaulters(filtered);
-  };
+    return filtered;
+  }
 
-  const sendReminder = async (defaulter) => {
-    toast.success(`Reminder sent to ${defaulter.student?.user?.name}`);
-    // Implement actual email/SMS sending here
-  };
-
-  const sendBulkReminders = async () => {
-    if (selectedStudents.length === 0) {
-      return toast.error('Select students first');
-    }
-    toast.success(`Reminders sent to ${selectedStudents.length} parents`);
-    setSelectedStudents([]);
-  };
+  const showReminderStatus = () => toast.error('Reminder delivery is unavailable. No messages were sent.');
 
   const toggleSelect = (id) => {
-    setSelectedStudents(prev => 
+    setSelectedStudents(prev =>
       prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]
     );
   };
@@ -197,7 +181,7 @@ const FeeDefaulters = () => {
             </select>
           </div>
           {selectedStudents.length > 0 && (
-            <button onClick={sendBulkReminders} className="btn-primary">
+            <button onClick={showReminderStatus} className="btn-primary">
               <Send className="w-4 h-4" />
               Send Reminders ({selectedStudents.length})
             </button>
@@ -220,7 +204,7 @@ const FeeDefaulters = () => {
               <thead className="bg-slate-50 dark:bg-slate-800/50">
                 <tr>
                   <th className="px-4 py-3 text-left">
-                    <input type="checkbox" 
+                    <input type="checkbox"
                       checked={selectedStudents.length === filteredDefaulters.length}
                       onChange={(e) => setSelectedStudents(e.target.checked ? filteredDefaulters.map(d => d.student._id) : [])} />
                   </th>
@@ -236,7 +220,7 @@ const FeeDefaulters = () => {
                 {filteredDefaulters.map(d => (
                   <tr key={d.student._id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                     <td data-label="Select" className="px-4 py-4">
-                      <input type="checkbox" 
+                      <input type="checkbox"
                         checked={selectedStudents.includes(d.student._id)}
                         onChange={() => toggleSelect(d.student._id)} />
                     </td>
@@ -268,7 +252,7 @@ const FeeDefaulters = () => {
                     </td>
                     <td data-label="Action" className="px-4 py-4">
                       <div className="flex gap-1">
-                        <button onClick={() => sendReminder(d)}
+                        <button onClick={showReminderStatus}
                           className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg" title="Send Reminder">
                           <Send className="w-4 h-4" />
                         </button>

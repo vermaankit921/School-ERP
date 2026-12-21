@@ -30,25 +30,25 @@ const Exams = () => {
     fetchClasses();
   }, []);
 
-  const fetchExams = async () => {
+  async function fetchExams() {
     try {
       const res = await API.get('/exams');
       setExams(res.data.data || []);
-    } catch (error) {
+    } catch {
       toast.error('Failed to fetch exams');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
       const res = await API.get('/classes');
       setClasses(res.data.data || []);
-    } catch (error) {
+    } catch {
       console.error('Failed to fetch classes');
     }
-  };
+  }
 
   const fetchStudentsForClass = async (classId) => {
     try {
@@ -75,8 +75,10 @@ const Exams = () => {
           };
         });
         setMarksData(updated);
-      } catch (e) {}
-    } catch (error) {
+      } catch {
+        console.warn('Unable to load data in Exams');
+      }
+    } catch {
       toast.error('Failed to fetch students');
     }
   };
@@ -132,7 +134,7 @@ const Exams = () => {
       await API.delete(`/exams/${id}`);
       toast.success('Exam deleted');
       fetchExams();
-    } catch (error) {
+    } catch {
       toast.error('Failed to delete');
     }
   };
@@ -176,7 +178,7 @@ const Exams = () => {
               </div>
               <h3 className="text-lg font-bold text-gray-800">{exam.name}</h3>
               <p className="text-sm text-purple-600 font-medium mt-1">{exam.subject}</p>
-              
+
               <div className="mt-4 space-y-2 text-sm text-gray-600">
                 <p><UiSchool className="erp-icon" aria-hidden="true"/> {formatClass(exam.class?.name, exam.class?.section)}</p>
                 <p><UiCalendar className="erp-icon" aria-hidden="true"/> {new Date(exam.examDate).toLocaleDateString()}</p>

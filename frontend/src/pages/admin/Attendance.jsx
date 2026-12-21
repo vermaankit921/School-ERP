@@ -1,13 +1,14 @@
+import { scheduleLoad } from '../../utils/scheduleLoad';
 import { formatClass } from '../../utils/classLabel';
 import EmptyArt from '../../components/EmptyArt';
 import PendingRows from '../../components/PendingRows';
 import { BarChart3 as UiBarChart3, BookOpen as UiBookOpen, Calendar as UiCalendar, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, Clock as UiClock, Inbox as UiInbox, Info as UiInfo, TrendingUp as UiTrendingUp, Users as UiUsers, XCircle as UiXCircle } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
-import { 
+import {
   PieChart, Pie, Cell, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
@@ -22,28 +23,26 @@ const Attendance = () => {
   const [allTimeReport, setAllTimeReport] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchClasses();
-  }, []);
-
-  useEffect(() => {
-    if (selectedClass) {
-      if (activeTab === 'daily') {
-        fetchDailyData();
-      } else {
-        fetchAllTimeReport();
-      }
-    }
-  }, [selectedClass, date, activeTab]);
-
-  const fetchClasses = async () => {
+  async function fetchClasses() {
     try {
       const res = await API.get('/classes');
       setClasses(res.data.data || []);
-    } catch (e) { toast.error('Failed to fetch classes'); }
-  };
+    } catch { toast.error('Failed to fetch classes'); }
+  }
 
-  const fetchDailyData = async () => {
+  const fetchAllTimeReport = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await API.get(`/attendance/report/${selectedClass}`);
+      setAllTimeReport(res.data.data || []);
+    } catch {
+      toast.error('Failed to fetch report');
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedClass]);
+
+  const fetchDailyData = useCallback(async () => {
     setLoading(true);
     try {
       const [statsRes, attendanceRes] = await Promise.all([
@@ -52,24 +51,26 @@ const Attendance = () => {
       ]);
       setDailyStats(statsRes.data.data);
       setTodayAttendance(attendanceRes.data.data || []);
-    } catch (e) {
+    } catch {
       toast.error('Failed to fetch attendance data');
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedClass, date]);
 
-  const fetchAllTimeReport = async () => {
-    setLoading(true);
-    try {
-      const res = await API.get(`/attendance/report/${selectedClass}`);
-      setAllTimeReport(res.data.data || []);
-    } catch (e) {
-      toast.error('Failed to fetch report');
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    return scheduleLoad(fetchClasses);
+  }, []);
+
+  useEffect(() => {
+    if (selectedClass) {
+      if (activeTab === 'daily') {
+        return scheduleLoad(fetchDailyData);
+      } else {
+        return scheduleLoad(fetchAllTimeReport);
+      }
     }
-  };
+  }, [fetchAllTimeReport, fetchDailyData, activeTab, selectedClass]);
 
   const pieData = dailyStats ? [
     { name: 'Present', value: dailyStats.present, color: '#22c55e' },
