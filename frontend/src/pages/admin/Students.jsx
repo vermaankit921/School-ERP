@@ -155,7 +155,7 @@ const Students = () => {
 
           <input
             type="text"
-            placeholder="Search students by name or enrollment number..."
+            aria-label="Search students by name or enrolment number" placeholder="Name or enrolment number"
             value={search}
             onChange={(e) =>
               setSearch(

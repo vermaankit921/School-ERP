@@ -1,0 +1,27 @@
+.school-login.admin-entry[data-light=true] {
+  --field:#f8faf9; --edge:#dbe2de; --accent:#edf3f0; --link:#36594e;
+  background:radial-gradient(ellipse at 50% 35%,#e1eee8,transparent 62%),#f8f9f6;
+}
+.school-login.admin-entry[data-light=false] {
+  --link:#b9dacc; --accent:#223730;
+  background:radial-gradient(ellipse at 50% 35%,#1c302a,transparent 66%),#101212;
+}
+.school-login.admin-entry main {justify-content:center;padding-block:12px 7vh}
+.admin-entry .sl-panel {width:min(100%,460px);padding:0;overflow:hidden;box-shadow:0 22px 65px #16241e12}
+.entry-band {position:relative;display:flex;align-items:center;gap:15px;background:linear-gradient(110deg,#142823,#214838);color:#fff;padding:30px 34px;overflow:hidden}
+.entry-band>svg {position:absolute;right:-12px;top:0;height:100%;color:#b0dcca;opacity:.28}
+.entry-band>div {position:relative;z-index:1}
+.entry-emblem {display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#ffffff12;border:1px solid #ffffff30}
+.entry-band span {font-size:11px;color:#bfe1d3;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.entry-band h1 {font:600 24px/1.4 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-.035em}
+.entry-fields {padding:30px 34px 34px}
+.entry-fields h2 {font-size:26px}
+.entry-fields p {font-size:14px}
+.entry-fields .sl-field:focus-within {border-color:#60917b;box-shadow:0 0 0 3px #709e9122}
+.entry-fields .sl-submit {background:#214838;color:white}
+[data-light=false] .entry-fields .sl-submit {background:#b3ddca;color:#12281e}
+@media(max-width:540px) {
+  .entry-band,.entry-fields {padding:23px 20px}
+  .entry-band h1 {font-size:21px}
+  .entry-band>svg {right:-48px}
+}

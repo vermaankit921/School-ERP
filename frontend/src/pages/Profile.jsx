@@ -163,11 +163,11 @@ const Profile = () => {
             { id: 'password', label: '🔒 Change Password' },
             { id: 'details', label: '📋 Account Details' },
           ].map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+            <button key={tab.id} aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium text-sm ${
                 activeTab === tab.id ? 'bg-blue-500 text-white' : 'text-gray-600 hover:bg-gray-100 dark:hover:bg-slate-700'
               }`}>
-              {adminView ? tab.label.slice(tab.label.indexOf(' ')+1) : tab.label}
+              {adminView ? {profile:'Edit profile',password:'Password',details:'Details'}[tab.id] : tab.label}
             </button>
           ))}
         </div>

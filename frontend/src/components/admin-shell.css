@@ -237,3 +237,14 @@ body:has(.erp-shell :is(dialog[open],.fixed.inset-0)) {overflow:hidden}
   .erp-body {margin:0}
   .erp-content {padding:0}
 }
+
+.erp-shell .erp-content .btn-secondary {background:var(--panel);color:var(--ink);border:1px solid var(--edge)}
+.erp-shell .erp-content .btn-secondary:hover {background:var(--low)}
+.erp-shell .erp-content .card:has(button[aria-pressed]) {padding:7px}
+.erp-shell .erp-content button[aria-pressed] {min-height:42px;padding:8px 4px;font-size:13px}
+.erp-shell .erp-content button[aria-pressed=true] {background:var(--ink);color:var(--panel)!important}
+@media(max-width:480px) {
+  .erp-content .card .flex:has(>div button[aria-label="Upload profile photo"]) {flex-direction:column;text-align:center}
+  .erp-content .card:has(button[aria-label="Upload profile photo"]) .flex-wrap {justify-content:center}
+  .erp-content .card:has(button[aria-label="Upload profile photo"]) .w-32 {width:84px;height:84px;font-size:32px}
+}
