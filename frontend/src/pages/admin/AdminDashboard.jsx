@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GraduationCap, Users, School, UserCog, ArrowUpRight, ChevronRight, FileBadge, Clock, IndianRupee, CalendarDays, Bell, FileText, ClipboardCheck } from 'lucide-react';
 import Layout from '../../components/Layout';
+import SchoolAnalytics from '../../components/SchoolAnalytics';
 import Navbar from '../../components/Navbar';
 import API from '../../api/axios';
 
@@ -71,6 +72,7 @@ export default function AdminDashboard(){
           <strong>{data[key]?.data.length?.toLocaleString('en-IN') ?? '—'}</strong>
         </Link>)}
       </div>
+      <SchoolAnalytics students={data.students?.data}/>
       <div className="erp-panels">
         <Panel title="Fee collection" to="fees"><Finance fees={data.fees}/></Panel>
         <Panel title="Needs attention">

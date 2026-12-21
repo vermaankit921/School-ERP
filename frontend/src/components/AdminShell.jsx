@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, GraduationCap, Users, UserCog, School, ClipboardCheck,
+  PanelLeftClose, PanelLeftOpen, LayoutDashboard, GraduationCap, Users, UserCog, School, ClipboardCheck,
   IndianRupee, Wallet, FileText, ClipboardList, BookOpen, Library, Bus,
   FileBadge, Bell, Upload, Activity, BarChart3, UserCircle, LogOut, Award,
   TrendingUp, Calendar, Menu, X, CalendarClock, Clock, AlertCircle, Sun, Moon,
@@ -12,6 +12,7 @@ import { useSocket } from '../context/SocketContext';
 import GlobalSearch from './GlobalSearch';
 import NotificationBell from './NotificationBell';
 import './admin-shell.css';
+import './admin-details.css';
 
 const sections = [
   ['Overview', [
@@ -47,20 +48,20 @@ function Navigation({close}) {
     if (active) menu.current.scrollTop = Math.max(0,active.offsetTop - menu.current.clientHeight/2);
   },[pathname]);
   return <>
-    <div className="erp-logo"><span><School size={20}/></span>SchoolERP
+    <div className="erp-logo"><span><School size={20}/></span><strong>SchoolERP</strong>
       {close && <button onClick={close} aria-label="Close menu"><X size={19}/></button>}
     </div>
     <nav aria-label="Administration" ref={menu}>
       {sections.map(([name,items])=><div key={name}>
         <h2>{name}</h2>
-        {items.map(([slug,label,Icon])=><NavLink key={slug} to={'/admin/'+slug} onClick={close}>
-          <Icon size={17} strokeWidth={1.8}/>{label}
+        {items.map(([slug,label,Icon])=><NavLink key={slug} title={label} aria-label={label} to={'/admin/'+slug} onClick={close}>
+          <Icon size={17} strokeWidth={1.8}/><span>{label}</span>
         </NavLink>)}
       </div>)}
     </nav>
     <footer>
-      <NavLink to="/profile" onClick={close}><UserCircle size={18}/>My Profile</NavLink>
-      <button onClick={logout}><LogOut size={17}/>Logout</button>
+      <NavLink to="/profile" title="My Profile" aria-label="My Profile" onClick={close}><UserCircle size={18}/><span>My Profile</span></NavLink>
+      <button onClick={logout} title="Logout" aria-label="Logout"><LogOut size={17}/><span>Logout</span></button>
     </footer>
   </>;
 }
@@ -70,11 +71,16 @@ export default function AdminShell({children}) {
   const {isDark,toggleTheme} = useTheme();
   const socket = useSocket();
   const drawer = useRef(null);
+  const [compact,setCompact] = useState(()=>localStorage.getItem('admin-compact')==='yes');
+  function toggleRail(){
+    localStorage.setItem('admin-compact',compact?'no':'yes');
+    setCompact(!compact);
+  }
   const {pathname} = useLocation();
   const group = sections.find(([,items])=>items.some(([slug])=>pathname==='/admin/'+slug));
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[pathname]);
-  return <div className="erp-shell">
-    <aside className="erp-rail"><Navigation/></aside>
+  return <div className="erp-shell" data-compact={compact}>
+    <aside id="admin-rail" className="erp-rail"><Navigation/></aside>
     <dialog ref={drawer} aria-label="Admin menu" onClick={e=>{if(e.target===drawer.current) drawer.current.close();}}>
       <div className="erp-rail"><Navigation close={()=>drawer.current.close()}/></div>
     </dialog>
@@ -84,6 +90,10 @@ export default function AdminShell({children}) {
           drawer.current.showModal();
           drawer.current.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
         }}><Menu size={20}/></button>
+        <button className="erp-fold" aria-controls="admin-rail" aria-expanded={!compact}
+          title={compact?'Expand sidebar':'Collapse sidebar'} onClick={toggleRail}>
+          {compact?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}
+        </button>
         <strong><span>Admin</span><b>/</b>{group?.[0] || 'Account'}</strong>
         <div className="erp-tools">
           <GlobalSearch/>
