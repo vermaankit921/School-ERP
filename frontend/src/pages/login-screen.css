@@ -1,73 +1,61 @@
 .school-login {
-  --ink:#fff9f4; --sub:#d3c6d0; --link:#ffb89d; --edge:#50414e;
-  --wall:#332234; --field:#18141c; --card:#271f2a; --accent:#59303b;
-  --grid:#ffbea00b; --art:#ffccaf;
-  isolation:isolate; min-height:100svh; display:flex; flex-direction:column;
-  background: radial-gradient(ellipse at 23% 77%, #9b443d75, transparent 48%),
-    radial-gradient(ellipse at 94% 2%,#6c365177,transparent 49%),#120f16;
+  --ink:#f6f6f7; --sub:#aaaab2; --link:#c7c6d8; --edge:#333337; --field:#111113; --card:#19191c; --accent:#323236; isolation:isolate; min-height:100svh; display:flex; flex-direction:column;
+  background:#101012;
   color:var(--ink); color-scheme:dark; font-size:14px;
 }
 .school-login[data-light=true] {
-  --ink:#321c2a; --sub:#654d5a; --link:#953252; --edge:#dfcbd0;
-  --wall:#ffeddd; --field:#fffaf7; --card:#fff; --accent:#ffe2dc;
-  --grid:#8e423609; --art:#854357;
-  background:linear-gradient(125deg,#ffe8d4,#fff9f4 55%,#f8e3ec); color-scheme:light;
+  --ink:#19191c; --sub:#62626c; --link:#444454; --edge:#e6dfd9; --field:#fcfaf8; --card:#fff; --accent:#f3eae1; background:linear-gradient(120deg,#fff2e5,#fffcf7 58%,#f7efee); color-scheme:light;
 }
 .school-login canvas {
   position:fixed; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none;
-  background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:32px 32px;
+
 }
-.school-login :is(header,main) {width:min(88%,1160px);margin:auto;display:flex;align-items:center}
+.school-login :is(header,main) {width:min(88%,1080px);margin:auto;display:flex;align-items:center}
 .school-login header {padding:clamp(18px,4vh,44px) 0;gap:22px;margin-block:0}
 .school-login :is(button,a,.sl-brand,.sl-brand span,.sl-options label,.sl-field) {display:flex;align-items:center;justify-content:center;gap:8px}
 .school-login button {transition:background .2s,transform .2s,filter .2s}
 .school-login button:active {transform:scale(.98)}
-.school-login :focus-visible {outline:3px solid #ff986c;outline-offset:3px}
+.school-login :focus-visible {outline:3px solid #a49bce;outline-offset:3px}
 .school-login a {font-weight:600;color:var(--link)}
 .school-login a:hover {text-decoration:underline}
-.sl-brand {margin-right:auto;font-weight:750;font-size:21px;letter-spacing:-.8px}
+.sl-brand {margin-right:auto;font-weight:650;font-size:21px;letter-spacing:-.8px}
 .sl-brand span,.school-login header button {height:40px;width:40px;border-radius:12px}
-.sl-brand span,.sl-submit {background:linear-gradient(115deg,#d04932,#a22a5b);color:white;box-shadow:0 6px 22px #e4554938}
+.sl-brand span,.sl-submit {background:var(--ink);color:var(--field)}
 .school-login header button {border:1px solid var(--edge);background:var(--card)}
 .school-login main {justify-content:space-between;gap:5%;padding:12px 0 clamp(36px,8vh,95px)}
 .sl-intro {width:51%}
-.sl-intro h1,.sl-panel h2 {font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:750;letter-spacing:-.055em;line-height:1.12}
+.sl-intro h1,.sl-panel h2 {font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:650;letter-spacing:-.045em;line-height:1.12}
 .sl-intro h1 {font-size:clamp(44px,5.1vw,70px)}
-.sl-intro h1 span {color:transparent;background:linear-gradient(100deg,#ffcf89,#ff8294 78%);background-clip:text}
-[data-light=true] .sl-intro h1 span {background-image:linear-gradient(100deg,#b64516,#9c2256)}
+.sl-intro h1 span {color:var(--sub)}
+
 .school-login p {color:var(--sub)}
 .sl-intro p {font-size:clamp(16px,1.35vw,19px);line-height:1.65;max-width:440px;margin:20px 0 0}
-.campus {width:100%;margin:clamp(26px,6vh,70px) 0 0 -3%;color:var(--art)}
-.sl-panel {width:min(45%,456px);padding:clamp(26px,3vw,40px);border-radius:26px;background:var(--card);border:1px solid var(--edge);box-shadow:0 22px 70px #02092529}
+
+.sl-panel {width:min(45%,456px);padding:clamp(26px,3vw,40px);border-radius:20px;background:var(--card);border:1px solid var(--edge);box-shadow:0 12px 35px #0000000a}
 .sl-panel h2 {font-size:32px;letter-spacing:-.04em}
 .sl-panel p {margin:9px 0 24px;font-size:15px}
 .sl-roles {display:flex;padding:5px;border-radius:14px;background:var(--field);margin-bottom:24px}
 .sl-roles button {flex:1;height:42px;border-radius:10px;color:var(--sub);font-weight:600;font-size:13px;border:1px solid transparent}
-.sl-roles button[aria-pressed=true] {color:var(--ink);background:var(--accent);border-color:#dc8264}
+.sl-roles button[aria-pressed=true] {color:var(--ink);background:var(--accent);border-color:#858391}
 .sl-panel form>label {font-weight:600;display:block;margin-bottom:8px}
 .sl-field {height:49px;background:var(--field);padding-left:15px;border-radius:12px;border:1px solid var(--edge);color:var(--sub);margin-bottom:19px}
-.sl-field:focus-within {border-color:#eb966f;box-shadow:0 0 0 3px #ff9e8130}
+.sl-field:focus-within {border-color:#a49bce;box-shadow:0 0 0 3px #aaa0ed20}
 .sl-field input {min-width:0;flex:1;height:100%;background:transparent;color:var(--ink);outline:none!important;font-size:15px}
 .sl-field input::placeholder {color:var(--sub);opacity:.8}
 .sl-field button {width:44px;height:44px}
 .sl-options {display:flex;justify-content:space-between;font-size:13px;margin-bottom:24px;color:var(--sub)}
-.sl-options input {width:16px;height:16px;accent-color:#6558ec}
+.sl-options input {width:16px;height:16px;accent-color:#8675bd}
 .sl-submit,.sl-demo {width:100%;height:49px;border-radius:12px;font-weight:650;font-size:15px}
-.sl-submit:hover {filter:brightness(1.15);transform:translateY(-1px)}
+.sl-submit:hover {opacity:.9;transform:translateY(-1px)}
 .sl-demo {border:1px solid var(--edge);margin-top:13px;color:var(--sub);font-size:14px;height:44px}
 .sl-demo:hover,.sl-roles button:hover,.school-login header button:hover {background:var(--accent);color:var(--ink)}
-@media(prefers-reduced-motion:no-preference){
-  .plane {animation:drift 5s ease-in-out infinite}
-  @keyframes drift {50% {transform:translate(4px,-6px)}}
-}
 @media(min-width:901px) and (max-height:780px){
   .school-login header {padding:16px 0}
   .school-login main {padding:6px 0 24px}
   .sl-panel {padding:26px 32px}
   .sl-panel p,.sl-roles,.sl-options {margin-bottom:18px}
   .sl-field {margin-bottom:15px}
-  .campus {margin-top:24px;max-height:205px}
+
 }
 @media(max-width:900px){
   .sl-intro {display:none}
@@ -90,27 +78,4 @@
   .sl-roles svg,.school-login header a svg {display:none}
   .sl-panel {padding-inline:12px}
   .sl-brand {font-size:15px}
-}
-
-/* Layered campus and softly lit glass */
-.sl-sun,[data-light=true] .sl-moon {display:none}
-[data-light=true] .sl-sun {display:block}
-[data-light=false] .sl-lit {fill:#ffd99b;fill-opacity:.94;stroke:#ffe1ad;filter:drop-shadow(0 0 5px #ffa850aa)}
-.campus {overflow:visible}
-.sl-panel {
-  background:linear-gradient(145deg,color-mix(in srgb,var(--card) 89%,#dd9791),var(--card) 59%) padding-box,
-    linear-gradient(130deg,#ffd6ab9c,var(--edge) 38%,var(--edge) 66%,#ee96a088) border-box;
-  border-color:transparent;
-  box-shadow:0 26px 74px #050d312b,0 0 58px #fb826b12;
-}
-[data-light=true] .sl-panel {background:#ffffffef;border-color:#fff}
-.sl-submit {position:relative;overflow:hidden;box-shadow:inset 0 1px 0 #ffffff57,0 7px 22px #de495338}
-.sl-submit::after {content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff40,transparent 65%);transform:translateX(-110%);pointer-events:none}
-@media(prefers-reduced-motion:no-preference) {
-  .sl-distance,.sl-campus {transition:transform .65s cubic-bezier(.2,.7,.3,1)}
-  .sl-distance {transform:translate(var(--mx,0px),var(--my,0px))}
-  .sl-campus {transform:translate(calc(var(--mx,0px) * -.38),calc(var(--my,0px) * -.38))}
-  .sl-submit:hover::after,.sl-submit:focus-visible::after {transform:translateX(110%);transition:transform .8s}
-  .plane path:first-child {animation:sky-trail 2s linear infinite}
-  @keyframes sky-trail {to {stroke-dashoffset:-20}}
 }

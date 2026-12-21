@@ -9,7 +9,7 @@ import {
   Users, BookOpen, UserCircle, Sun, Moon, ArrowUpRight,
   Sparkles, Check
 } from 'lucide-react';
-import Campus from './Campus';
+
 import LoginGrid from './LoginGrid';
 import './login-screen.css';
 
@@ -63,7 +63,7 @@ const Login = () => {
     });
   };
 
-  const [light, setLight] = useState(() => localStorage.getItem('login-theme') === 'light');
+  const [light, setLight] = useState(() => localStorage.getItem('login-theme') !== 'dark');
   const [remember, setRemember] = useState(false);
   const [demo, setDemo] = useState(false);
   const changeField = e => {
@@ -85,7 +85,7 @@ const Login = () => {
       <section className="sl-intro">
         <h1>Your school.<br/><span>All in one place.</span></h1>
         <p>From class schedules to report cards, stay connected with your school every day.</p>
-        <Campus/>
+
       </section>
       <section className="sl-panel" aria-label="School sign in">
         <h2>Welcome back</h2>
