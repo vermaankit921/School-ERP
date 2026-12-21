@@ -194,7 +194,7 @@ const Admissions = () => {
               <p className="text-xs text-zinc-500 mt-1">Try adjusting your search or filters.</p>
             </div>
           ) : (
-            <table className="w-full text-left border-collapse">
+            <table data-records="" className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-white/[0.08] bg-white/[0.02]">
                   <th className="py-3 px-4 text-xs font-medium text-zinc-400">App No.</th>
@@ -208,12 +208,12 @@ const Admissions = () => {
               <tbody>
                 {admissions.map(adm => (
                   <tr key={adm._id} className="border-b border-white/[0.04] last:border-0 hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3 px-4">
+                    <td data-label="App No." className="py-3 px-4">
                       <span className="text-xs font-mono text-zinc-500 bg-zinc-900 px-2 py-1 rounded border border-zinc-800">
                         {adm.applicationNumber}
                       </span>
                     </td>
-                    <td className="py-3 px-4">
+                    <td data-label="Applicant" className="py-3 px-4">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-xs font-medium shrink-0">
                           {adm.studentName.charAt(0).toUpperCase()}
@@ -224,19 +224,19 @@ const Admissions = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-4">
+                    <td data-label="Target Class" className="py-3 px-4">
                       <span className="text-sm text-zinc-300 font-medium">
                         {adm.appliedClass}-{adm.appliedSection}
                       </span>
                     </td>
-                    <td className="py-3 px-4">
+                    <td data-label="Contact" className="py-3 px-4">
                       <p className="text-sm text-zinc-300 leading-tight">{adm.email}</p>
                       <p className="text-[11px] text-zinc-500 mt-0.5">{adm.phone}</p>
                     </td>
-                    <td className="py-3 px-4">
+                    <td data-label="Status" className="py-3 px-4">
                       <StatusBadge status={adm.status} />
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td data-label="Actions" className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1">
                         <button 
                           onClick={() => openDetail(adm)} 
@@ -380,7 +380,7 @@ const Admissions = () => {
                     <div className="space-y-4">
                       <div>
                         <label className="block text-xs font-medium text-zinc-400 mb-1.5">Application Status</label>
-                        <select 
+                        <select aria-label="Application Status"
                           value={reviewData.status}
                           onChange={(e) => setReviewData({...reviewData, status: e.target.value})}
                           className="w-full px-3 py-2.5 bg-[#09090b] border border-white/[0.1] rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/50 transition-all appearance-none cursor-pointer"
@@ -395,7 +395,7 @@ const Admissions = () => {
 
                       <div>
                         <label className="block text-xs font-medium text-zinc-400 mb-1.5">Internal Admin Notes</label>
-                        <textarea 
+                        <textarea aria-label="Internal Admin Notes"
                           value={reviewData.reviewNotes}
                           onChange={(e) => setReviewData({...reviewData, reviewNotes: e.target.value})}
                           className="w-full px-3 py-2 bg-[#09090b] border border-white/[0.1] rounded-lg text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-indigo-500/50 transition-all resize-none" 
@@ -407,7 +407,7 @@ const Admissions = () => {
                       {reviewData.status === 'rejected' && (
                         <div className="animate-fade-in-up" style={{animationDuration: '0.2s'}}>
                           <label className="block text-xs font-medium text-red-400 mb-1.5">Reason for Rejection (Sent to Parent)</label>
-                          <textarea 
+                          <textarea aria-label="Reason for Rejection (Sent to Parent)"
                             value={reviewData.rejectionReason}
                             onChange={(e) => setReviewData({...reviewData, rejectionReason: e.target.value})}
                             className="w-full px-3 py-2 bg-red-500/5 border border-red-500/20 rounded-lg text-sm text-white placeholder-red-900/50 focus:outline-none focus:border-red-500/50 transition-all resize-none" 

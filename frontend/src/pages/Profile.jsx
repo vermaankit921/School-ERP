@@ -1,3 +1,4 @@
+import { Camera, Lock, Save, ClipboardList, Phone } from 'lucide-react';
 import { useState, useRef } from 'react';
 import Layout from '../components/Layout';
 import Navbar from '../components/Navbar';
@@ -7,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 
 const Profile = () => {
   const { user, profile, login } = useAuth();
+  const adminView = ['admin','superadmin'].includes(user?.role);
   const [activeTab, setActiveTab] = useState('profile');
   const [uploading, setUploading] = useState(false);
   const [profileData, setProfileData] = useState({
@@ -121,11 +123,11 @@ const Profile = () => {
             
             {/* Upload Button */}
             <button 
-              onClick={() => fileInputRef.current?.click()}
+              aria-label="Upload profile photo" onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
               className="absolute bottom-0 right-0 w-10 h-10 bg-white text-gray-800 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
               title="Change photo">
-              {uploading ? '⏳' : '📷'}
+              {uploading ? '…' : adminView ? <Camera size={16}/> : '📷'}
             </button>
             <input 
               ref={fileInputRef}
@@ -145,7 +147,7 @@ const Profile = () => {
               </span>
               {user?.phone && (
                 <span className="bg-white bg-opacity-20 px-3 py-1 rounded-full text-sm">
-                  📞 {user.phone}
+                  {adminView ? <Phone className="erp-icon"/> : '📞'} {user.phone}
                 </span>
               )}
             </div>
@@ -165,7 +167,7 @@ const Profile = () => {
               className={`flex-1 px-4 py-2 rounded-lg font-medium text-sm ${
                 activeTab === tab.id ? 'bg-blue-500 text-white' : 'text-gray-600 hover:bg-gray-100 dark:hover:bg-slate-700'
               }`}>
-              {tab.label}
+              {adminView ? tab.label.slice(tab.label.indexOf(' ')+1) : tab.label}
             </button>
           ))}
         </div>
@@ -198,7 +200,7 @@ const Profile = () => {
                 onChange={(e) => setProfileData({...profileData, address: e.target.value})}
                 className="input-field" rows={3} placeholder="Your address..." />
             </div>
-            <button type="submit" className="btn-primary">💾 Save Changes</button>
+            <button type="submit" className="btn-primary">{adminView ? <Save className="erp-icon"/> : '💾'} Save Changes</button>
           </form>
         </div>
       )}
@@ -206,7 +208,7 @@ const Profile = () => {
       {/* Password Tab */}
       {activeTab === 'password' && (
         <div className="card">
-          <h3 className="text-lg font-semibold mb-4">🔒 Change Password</h3>
+          <h3 className="text-lg font-semibold mb-4">{adminView ? <Lock className="erp-icon"/> : '🔒'} Change Password</h3>
           <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
             <div>
               <label className="block text-sm font-medium mb-1">Current Password *</label>
@@ -226,7 +228,7 @@ const Profile = () => {
                 onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
                 className="input-field" required />
             </div>
-            <button type="submit" className="btn-primary">🔐 Change Password</button>
+            <button type="submit" className="btn-primary">{adminView ? <Lock className="erp-icon"/> : '🔐'} Change Password</button>
           </form>
         </div>
       )}
@@ -235,13 +237,13 @@ const Profile = () => {
       {activeTab === 'details' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="card">
-            <h3 className="font-semibold mb-4">📋 Account Information</h3>
+            <h3 className="font-semibold mb-4">{adminView ? <ClipboardList className="erp-icon"/> : '📋'} Account Information</h3>
             <div className="space-y-3 text-sm">
               <InfoRow label="Name" value={user?.name} />
               <InfoRow label="Email" value={user?.email} />
               <InfoRow label="Phone" value={user?.phone || 'Not set'} />
               <InfoRow label="Role" value={user?.role} capitalize />
-              <InfoRow label="Status" value="✅ Active" />
+              <InfoRow label="Status" value={adminView ? 'Active' : '✅ Active'} />
             </div>
           </div>
 

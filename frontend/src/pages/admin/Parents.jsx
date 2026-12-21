@@ -1,3 +1,4 @@
+import { BarChart3 as UiBarChart3, Briefcase as UiBriefcase, CheckCircle as UiCheckCircle, Info as UiInfo, Lightbulb as UiLightbulb, Link2 as UiLink2, Mail as UiMail, Phone as UiPhone, Plus as UiPlus, Search as UiSearch, Trash2 as UiTrash2, Users as UiUsers, XCircle as UiXCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -91,21 +92,21 @@ const Parents = () => {
 
   return (
     <Layout>
-      <Navbar title="Parents Management" subtitle={`Total: ${parents.length} parents`} />
+      <Navbar title="Parents" subtitle={`Total: ${parents.length} parents`} />
 
       <div className="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 rounded">
         <p className="text-sm text-blue-700">
-          ℹ️ <strong>Note:</strong> Only admins can create parent accounts and link/unlink children.
+          <UiInfo className="erp-icon" aria-hidden="true"/> <strong>Note:</strong> Only admins can create parent accounts and link/unlink children.
         </p>
       </div>
 
       <div className="card mb-4">
         <div className="flex justify-between gap-4 flex-wrap">
-          <input type="text" placeholder="🔍 Search parents..."
+          <input type="text" placeholder="Search parents..."
             value={search} onChange={(e) => setSearch(e.target.value)}
             className="input-field max-w-md" />
           <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-            ➕ Add New Parent
+            <UiPlus className="erp-icon" aria-hidden="true"/> Add New Parent
           </button>
         </div>
       </div>
@@ -114,7 +115,7 @@ const Parents = () => {
         <div className="card text-center py-8">Loading...</div>
       ) : filtered.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">👨‍👩‍👧</p>
+          <p className="text-6xl mb-4"><UiUsers className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">No parents found</p>
         </div>
       ) : (
@@ -132,15 +133,15 @@ const Parents = () => {
               </div>
 
               <div className="space-y-2 text-sm mb-4">
-                <p>📧 {parent.user?.email}</p>
-                <p>📞 {parent.user?.phone || 'N/A'}</p>
-                <p>💼 {parent.occupation || 'N/A'}</p>
+                <p><UiMail className="erp-icon" aria-hidden="true"/> {parent.user?.email}</p>
+                <p><UiPhone className="erp-icon" aria-hidden="true"/> {parent.user?.phone || 'N/A'}</p>
+                <p><UiBriefcase className="erp-icon" aria-hidden="true"/> {parent.occupation || 'N/A'}</p>
               </div>
 
               <div className="bg-orange-50 p-3 rounded-lg mb-3">
                 <div className="flex justify-between items-center mb-2">
                   <p className="text-xs font-semibold text-orange-800">
-                    👨‍👩‍👧 Children ({parent.children?.length || 0})
+                    <UiUsers className="erp-icon" aria-hidden="true"/> Children ({parent.children?.length || 0})
                   </p>
                 </div>
                 {parent.children?.length > 0 ? (
@@ -159,11 +160,11 @@ const Parents = () => {
 
               <div className="flex gap-2">
                 <button onClick={() => openLinkModal(parent)} className="flex-1 btn-primary text-sm">
-                  🔗 Manage Children
+                  <UiLink2 className="erp-icon" aria-hidden="true"/> Manage Children
                 </button>
-                <button onClick={() => handleDelete(parent._id)}
+                <button aria-label="Delete" onClick={() => handleDelete(parent._id)}
                   className="text-red-600 hover:bg-red-50 px-3 rounded-lg text-sm">
-                  🗑️
+                  <UiTrash2 className="erp-icon" aria-hidden="true"/>
                 </button>
               </div>
             </div>
@@ -176,37 +177,37 @@ const Parents = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-lg font-semibold">➕ Add New Parent</h3>
+              <h3 className="text-lg font-semibold"><UiPlus className="erp-icon" aria-hidden="true"/> Add New Parent</h3>
               <button onClick={() => setShowModal(false)} className="text-2xl text-gray-500">×</button>
             </div>
             <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1">Full Name *</label>
-                <input type="text" value={formData.name}
+                <input aria-label="Full Name" type="text" value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                   className="input-field" required />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Email *</label>
-                <input type="email" value={formData.email}
+                <input aria-label="Email" type="email" value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
                   className="input-field" required />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Password *</label>
-                <input type="password" value={formData.password}
+                <input aria-label="Password" type="password" value={formData.password}
                   onChange={(e) => setFormData({...formData, password: e.target.value})}
                   className="input-field" required minLength={6} />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Phone *</label>
-                <input type="text" value={formData.phone}
+                <input aria-label="Phone" type="text" value={formData.phone}
                   onChange={(e) => setFormData({...formData, phone: e.target.value})}
                   className="input-field" required />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Relation *</label>
-                <select value={formData.relation}
+                <select aria-label="Relation" value={formData.relation}
                   onChange={(e) => setFormData({...formData, relation: e.target.value})}
                   className="input-field" required>
                   <option value="father">Father</option>
@@ -216,13 +217,13 @@ const Parents = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Occupation</label>
-                <input type="text" value={formData.occupation}
+                <input aria-label="Occupation" type="text" value={formData.occupation}
                   onChange={(e) => setFormData({...formData, occupation: e.target.value})}
                   className="input-field" />
               </div>
               <div className="col-span-2">
                 <p className="text-sm text-gray-500 bg-blue-50 p-2 rounded">
-                  💡 You can link children after creating the parent account, using the search feature.
+                  <UiLightbulb className="erp-icon" aria-hidden="true"/> You can link children after creating the parent account, using the search feature.
                 </p>
               </div>
               <div className="col-span-2 flex justify-end gap-2 pt-4 border-t">
@@ -327,7 +328,7 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
       <div className="flex justify-between items-center mb-4 pb-3 border-b">
         <div>
           <h3 className="text-xl font-bold flex items-center gap-2">
-            <span>🔗</span> Manage Children
+            <span><UiLink2 className="erp-icon" aria-hidden="true"/></span> Manage Children
           </h3>
           <p className="text-sm text-gray-500 mt-1">
             For: <strong>{parent.user?.name}</strong> ({parent.relation})
@@ -340,7 +341,7 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
         {/* Currently Linked */}
         <div className="mb-6">
           <h4 className="font-semibold mb-3 text-sm flex items-center gap-2">
-            <span className="text-green-600">👨‍👩‍👧</span>
+            <span className="text-green-600"><UiUsers className="erp-icon" aria-hidden="true"/></span>
             Currently Linked ({parent.children?.length || 0})
           </h4>
           {parent.children?.length > 0 ? (
@@ -360,7 +361,7 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
                   </div>
                   <button onClick={() => handleUnlinkChild(child._id)}
                     className="text-red-600 hover:bg-red-100 px-2 py-1 rounded text-xs whitespace-nowrap ml-2">
-                    ❌ Unlink
+                    <UiXCircle className="erp-icon" aria-hidden="true"/> Unlink
                   </button>
                 </div>
               ))}
@@ -375,13 +376,13 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
         {/* Search & Filters */}
         <div className="border-t pt-4 mb-4">
           <h4 className="font-semibold mb-3 text-sm flex items-center gap-2">
-            <span className="text-blue-600">🔍</span>
+            <span className="text-blue-600"><UiSearch className="erp-icon" aria-hidden="true"/></span>
             Search & Link Students
           </h4>
 
           <div className="mb-3">
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><UiSearch className="erp-icon" aria-hidden="true"/></span>
               <input type="text"
                 placeholder="Search by name, enrollment, email, or roll..."
                 value={search} onChange={(e) => setSearch(e.target.value)}
@@ -420,13 +421,13 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
 
             <button onClick={clearFilters} disabled={!hasActiveFilters}
               className="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200 disabled:opacity-50">
-              🗑️ Clear Filters
+              <UiTrash2 className="erp-icon" aria-hidden="true"/> Clear Filters
             </button>
           </div>
 
           <div className="flex justify-between items-center text-xs text-gray-500 px-1">
             <span>
-              📊 Showing <strong>{availableStudents.length}</strong> of <strong>{students.length - linkedIds.length}</strong> available
+              <UiBarChart3 className="erp-icon" aria-hidden="true"/> Showing <strong>{availableStudents.length}</strong> of <strong>{students.length - linkedIds.length}</strong> available
             </span>
             {hasActiveFilters && (
               <span className="text-blue-600">
@@ -441,12 +442,12 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
           <div className="text-center py-12 bg-gray-50 rounded-lg">
             {students.length - linkedIds.length === 0 ? (
               <>
-                <p className="text-5xl mb-3">✅</p>
+                <p className="text-5xl mb-3"><UiCheckCircle className="erp-icon" aria-hidden="true"/></p>
                 <p className="text-gray-700 font-medium">All students are linked!</p>
               </>
             ) : (
               <>
-                <p className="text-5xl mb-3">🔍</p>
+                <p className="text-5xl mb-3"><UiSearch className="erp-icon" aria-hidden="true"/></p>
                 <p className="text-gray-700 font-medium">No students match your filters</p>
                 <button onClick={clearFilters} className="mt-3 text-blue-600 hover:underline text-sm">
                   Clear all filters
@@ -493,7 +494,7 @@ const ManageChildrenModal = ({ parent, students, onClose, onUpdate }) => {
 
       <div className="flex justify-between items-center pt-4 mt-4 border-t">
         <p className="text-xs text-gray-500">
-          💡 Tip: Use filters to find students quickly
+          <UiLightbulb className="erp-icon" aria-hidden="true"/> Tip: Use filters to find students quickly
         </p>
         <button onClick={onClose} className="btn-primary">
           ✓ Done

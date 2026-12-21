@@ -213,7 +213,7 @@ const FeeDefaulters = () => {
       ) : (
         <div className="card p-0 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table data-records="" className="w-full">
               <thead className="bg-slate-50 dark:bg-slate-800/50">
                 <tr>
                   <th className="px-4 py-3 text-left">
@@ -232,12 +232,12 @@ const FeeDefaulters = () => {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
                 {filteredDefaulters.map(d => (
                   <tr key={d.student._id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td className="px-4 py-4">
+                    <td data-label="Select" className="px-4 py-4">
                       <input type="checkbox" 
                         checked={selectedStudents.includes(d.student._id)}
                         onChange={() => toggleSelect(d.student._id)} />
                     </td>
-                    <td className="px-4 py-4">
+                    <td data-label="Student" className="px-4 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-red-600 text-white flex items-center justify-center font-semibold">
                           {d.student?.user?.name?.charAt(0)}
@@ -248,22 +248,22 @@ const FeeDefaulters = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-sm">
+                    <td data-label="Class" className="px-4 py-4 text-sm">
                       {d.student?.class?.name}-{d.student?.section}
                     </td>
-                    <td className="px-4 py-4">
+                    <td data-label="Pending Fees" className="px-4 py-4">
                       <span className="text-sm font-medium">{d.fees.length} bills</span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td data-label="Amount" className="px-4 py-4">
                       <span className="font-bold text-red-600">₹{d.totalAmount.toLocaleString()}</span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td data-label="Days Overdue" className="px-4 py-4">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${getSeverityColor(d.daysOverdue)}`}>
                         <Clock className="w-3 h-3" />
                         {d.daysOverdue} days
                       </span>
                     </td>
-                    <td className="px-4 py-4">
+                    <td data-label="Action" className="px-4 py-4">
                       <div className="flex gap-1">
                         <button onClick={() => sendReminder(d)}
                           className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg" title="Send Reminder">

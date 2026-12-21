@@ -1,3 +1,4 @@
+import { BarChart3 as UiBarChart3, BookOpen as UiBookOpen, Calendar as UiCalendar, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, Clock as UiClock, Inbox as UiInbox, Info as UiInfo, TrendingUp as UiTrendingUp, Users as UiUsers, XCircle as UiXCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -92,7 +93,7 @@ const Attendance = () => {
 
       <div className="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 rounded">
         <p className="text-sm text-blue-700">
-          ℹ️ <strong>Note:</strong> Only teachers can mark attendance. As admin, you can view all attendance records and analytics.
+          <UiInfo className="erp-icon" aria-hidden="true"/> <strong>Note:</strong> Only teachers can mark attendance. As admin, you can view all attendance records and analytics.
         </p>
       </div>
 
@@ -100,8 +101,8 @@ const Attendance = () => {
       <div className="card mb-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">📚 Select Class</label>
-            <select
+            <label className="block text-sm font-medium text-gray-700 mb-2"><UiBookOpen className="erp-icon" aria-hidden="true"/> Select Class</label>
+            <select aria-label="📚 Select Class"
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
               className="input-field"
@@ -115,8 +116,8 @@ const Attendance = () => {
 
           {activeTab === 'daily' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">📅 Date</label>
-              <input
+              <label className="block text-sm font-medium text-gray-700 mb-2"><UiCalendar className="erp-icon" aria-hidden="true"/> Date</label>
+              <input aria-label="📅 Date"
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
@@ -135,20 +136,20 @@ const Attendance = () => {
             className={`flex-1 px-4 py-2 rounded-lg font-medium ${
               activeTab === 'daily' ? 'bg-blue-500 text-white' : 'text-gray-600 hover:bg-gray-100'
             }`}>
-            📅 Daily View
+            <UiCalendar className="erp-icon" aria-hidden="true"/> Daily View
           </button>
           <button onClick={() => setActiveTab('report')}
             className={`flex-1 px-4 py-2 rounded-lg font-medium ${
               activeTab === 'report' ? 'bg-blue-500 text-white' : 'text-gray-600 hover:bg-gray-100'
             }`}>
-            📊 All-Time Report
+            <UiBarChart3 className="erp-icon" aria-hidden="true"/> All-Time Report
           </button>
         </div>
       </div>
 
       {!selectedClass ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📊</p>
+          <p className="text-6xl mb-4"><UiBarChart3 className="erp-icon" aria-hidden="true"/></p>
           <h3 className="text-xl font-bold text-gray-800">Select a Class</h3>
           <p className="text-gray-500 mt-2">Choose a class to view attendance</p>
         </div>
@@ -162,23 +163,23 @@ const Attendance = () => {
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
                 <div className="card bg-gradient-to-br from-blue-500 to-blue-600 text-white">
                   <p className="text-3xl font-bold">{dailyStats.totalStudents}</p>
-                  <p className="text-sm mt-1 opacity-90">👥 Total</p>
+                  <p className="text-sm mt-1 opacity-90"><UiUsers className="erp-icon" aria-hidden="true"/> Total</p>
                 </div>
                 <div className="card bg-gradient-to-br from-green-50 to-green-100">
                   <p className="text-3xl font-bold text-green-600">{dailyStats.present}</p>
-                  <p className="text-sm text-gray-600 mt-1">✅ Present</p>
+                  <p className="text-sm text-gray-600 mt-1"><UiCheckCircle className="erp-icon" aria-hidden="true"/> Present</p>
                 </div>
                 <div className="card bg-gradient-to-br from-red-50 to-red-100">
                   <p className="text-3xl font-bold text-red-600">{dailyStats.absent}</p>
-                  <p className="text-sm text-gray-600 mt-1">❌ Absent</p>
+                  <p className="text-sm text-gray-600 mt-1"><UiXCircle className="erp-icon" aria-hidden="true"/> Absent</p>
                 </div>
                 <div className="card bg-gradient-to-br from-yellow-50 to-yellow-100">
                   <p className="text-3xl font-bold text-yellow-600">{dailyStats.late}</p>
-                  <p className="text-sm text-gray-600 mt-1">⏰ Late</p>
+                  <p className="text-sm text-gray-600 mt-1"><UiClock className="erp-icon" aria-hidden="true"/> Late</p>
                 </div>
                 <div className="card bg-gradient-to-br from-purple-500 to-purple-600 text-white">
                   <p className="text-3xl font-bold">{dailyStats.percentage}%</p>
-                  <p className="text-sm mt-1 opacity-90">📊 Rate</p>
+                  <p className="text-sm mt-1 opacity-90"><UiBarChart3 className="erp-icon" aria-hidden="true"/> Rate</p>
                 </div>
               </div>
 
@@ -186,7 +187,7 @@ const Attendance = () => {
               {pieData.length > 0 ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                   <div className="card">
-                    <h3 className="text-lg font-semibold mb-4">📊 Distribution</h3>
+                    <h3 className="text-lg font-semibold mb-4"><UiBarChart3 className="erp-icon" aria-hidden="true"/> Distribution</h3>
                     <ResponsiveContainer width="100%" height={300}>
                       <PieChart>
                         <Pie
@@ -205,7 +206,7 @@ const Attendance = () => {
                   </div>
 
                   <div className="card">
-                    <h3 className="text-lg font-semibold mb-4">📈 Bar Chart</h3>
+                    <h3 className="text-lg font-semibold mb-4"><UiTrendingUp className="erp-icon" aria-hidden="true"/> Bar Chart</h3>
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={pieData}>
                         <CartesianGrid strokeDasharray="3 3" />
@@ -221,7 +222,7 @@ const Attendance = () => {
                 </div>
               ) : (
                 <div className="card text-center py-12 mb-6">
-                  <p className="text-5xl mb-3">📭</p>
+                  <p className="text-5xl mb-3"><UiInbox className="erp-icon" aria-hidden="true"/></p>
                   <p className="text-gray-500">No attendance marked for this date</p>
                   <p className="text-sm text-gray-400 mt-1">Teachers can mark attendance from their panel</p>
                 </div>
@@ -232,9 +233,9 @@ const Attendance = () => {
           {/* Today's Attendance List */}
           {todayAttendance.length > 0 && (
             <div className="card">
-              <h3 className="text-lg font-semibold mb-4">📋 Today's Attendance Details</h3>
+              <h3 className="text-lg font-semibold mb-4"><UiClipboardList className="erp-icon" aria-hidden="true"/> Today's Attendance Details</h3>
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table data-records="" className="w-full">
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Roll</th>
@@ -246,8 +247,8 @@ const Attendance = () => {
                   <tbody className="divide-y divide-gray-100">
                     {todayAttendance.map(record => (
                       <tr key={record._id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3">{record.student?.rollNumber}</td>
-                        <td className="px-4 py-3">
+                        <td data-label="Roll" className="px-4 py-3">{record.student?.rollNumber}</td>
+                        <td data-label="Student" className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">
                               {record.student?.user?.name?.charAt(0)}
@@ -255,12 +256,12 @@ const Attendance = () => {
                             <span className="font-medium">{record.student?.user?.name}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td data-label="Status" className="px-4 py-3">
                           <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize border ${statusColors[record.status]}`}>
                             {statusIcons[record.status]} {record.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-600">{record.remark || '-'}</td>
+                        <td data-label="Remark" className="px-4 py-3 text-sm text-gray-600">{record.remark || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -273,18 +274,18 @@ const Attendance = () => {
         /* All-Time Report */
         <div className="card p-0 overflow-hidden">
           <div className="p-6 border-b">
-            <h3 className="text-lg font-semibold">📊 All-Time Attendance Report</h3>
+            <h3 className="text-lg font-semibold"><UiBarChart3 className="erp-icon" aria-hidden="true"/> All-Time Attendance Report</h3>
             <p className="text-sm text-gray-500 mt-1">{allTimeReport.length} students</p>
           </div>
 
           {allTimeReport.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-5xl mb-3">📭</p>
+              <p className="text-5xl mb-3"><UiInbox className="erp-icon" aria-hidden="true"/></p>
               <p className="text-gray-500">No students in this class</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table data-records="" className="w-full">
                 <thead className="bg-gray-50">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Roll</th>
@@ -301,8 +302,8 @@ const Attendance = () => {
                     const pct = parseFloat(item.stats.percentage);
                     return (
                       <tr key={item.student._id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3 font-mono text-sm">{item.student.rollNumber}</td>
-                        <td className="px-4 py-3">
+                        <td data-label="Roll" className="px-4 py-3 font-mono text-sm">{item.student.rollNumber}</td>
+                        <td data-label="Student" className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">
                               {item.student.name?.charAt(0)}
@@ -313,11 +314,11 @@ const Attendance = () => {
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-center font-medium">{item.stats.total}</td>
-                        <td className="px-4 py-3 text-center text-green-600 font-medium">{item.stats.present}</td>
-                        <td className="px-4 py-3 text-center text-red-600 font-medium">{item.stats.absent}</td>
-                        <td className="px-4 py-3 text-center text-yellow-600 font-medium">{item.stats.late}</td>
-                        <td className="px-4 py-3">
+                        <td data-label="Total" className="px-4 py-3 text-center font-medium">{item.stats.total}</td>
+                        <td data-label="Present" className="px-4 py-3 text-center text-green-600 font-medium">{item.stats.present}</td>
+                        <td data-label="Absent" className="px-4 py-3 text-center text-red-600 font-medium">{item.stats.absent}</td>
+                        <td data-label="Late" className="px-4 py-3 text-center text-yellow-600 font-medium">{item.stats.late}</td>
+                        <td data-label="Attendance %" className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <div className="w-32 bg-gray-200 rounded-full h-2.5">
                               <div className={`h-2.5 rounded-full ${

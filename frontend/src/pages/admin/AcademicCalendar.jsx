@@ -164,13 +164,13 @@ const AcademicCalendar = () => {
           {/* Header */}
           <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
             <div className="flex items-center gap-3">
-              <button onClick={prevMonth} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+              <button aria-label="Previous month" onClick={prevMonth} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                 {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
               </h2>
-              <button onClick={nextMonth} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+              <button aria-label="Next month" onClick={nextMonth} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
@@ -210,6 +210,8 @@ const AcademicCalendar = () => {
               return (
                 <div
                   key={day}
+                  role="button" tabIndex={0} aria-label={[day, monthNames[currentDate.getMonth()], ...dayHolidays.map(h => h.title)].join(" ")}
+                  onKeyDown={e => { if (["Enter", " "].includes(e.key)) { e.preventDefault(); handleDateClick(day); } }}
                   onClick={() => handleDateClick(day)}
                   className={`h-24 p-2 rounded-lg border cursor-pointer transition-all hover:shadow-md hover:-translate-y-0.5 ${
                     isToday 
@@ -378,14 +380,14 @@ const AcademicCalendar = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-semibold mb-1">Title *</label>
-                <input type="text" value={formData.title}
+                <input aria-label="Title" type="text" value={formData.title}
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
                   className="input-field" required />
               </div>
 
               <div>
                 <label className="block text-sm font-semibold mb-1">Description</label>
-                <textarea value={formData.description}
+                <textarea aria-label="Description" value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
                   className="input-field" rows={2} />
               </div>
@@ -393,7 +395,7 @@ const AcademicCalendar = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold mb-1">Type *</label>
-                  <select value={formData.type}
+                  <select aria-label="Type" value={formData.type}
                     onChange={(e) => setFormData({...formData, type: e.target.value, color: typeColors[e.target.value]})}
                     className="input-field">
                     <option value="national">National Holiday</option>
@@ -405,7 +407,7 @@ const AcademicCalendar = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold mb-1">Color</label>
-                  <input type="color" value={formData.color}
+                  <input aria-label="Color" type="color" value={formData.color}
                     onChange={(e) => setFormData({...formData, color: e.target.value})}
                     className="input-field h-10 cursor-pointer" />
                 </div>
@@ -414,13 +416,13 @@ const AcademicCalendar = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold mb-1">Start Date *</label>
-                  <input type="date" value={formData.startDate}
+                  <input aria-label="Start Date" type="date" value={formData.startDate}
                     onChange={(e) => setFormData({...formData, startDate: e.target.value, endDate: formData.endDate || e.target.value})}
                     className="input-field" required />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold mb-1">End Date *</label>
-                  <input type="date" value={formData.endDate}
+                  <input aria-label="End Date" type="date" value={formData.endDate}
                     onChange={(e) => setFormData({...formData, endDate: e.target.value})}
                     className="input-field" required />
                 </div>

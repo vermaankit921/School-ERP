@@ -1,3 +1,4 @@
+import { Activity as UiActivity, Inbox as UiInbox, Moon as UiMoon, Users as UiUsers } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -94,7 +95,7 @@ const LiveActivity = () => {
             <div className={`w-4 h-4 rounded-full ${isConnected ? 'bg-white animate-pulse' : 'bg-red-500'}`}></div>
             <div>
               <p className="font-bold text-lg">
-                {isConnected ? '🟢 Live Connection Active' : '🔴 Disconnected'}
+                {isConnected ? 'Connected' : 'Disconnected'}
               </p>
               <p className="text-sm opacity-90">
                 Real-time updates {isConnected ? 'enabled' : 'unavailable'}
@@ -120,7 +121,7 @@ const LiveActivity = () => {
           
           {onlineUsersList.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
-              <p className="text-4xl mb-2">😴</p>
+              <p className="text-4xl mb-2"><UiMoon className="erp-icon" aria-hidden="true"/></p>
               <p>No users currently online</p>
             </div>
           ) : (
@@ -148,11 +149,11 @@ const LiveActivity = () => {
 
         {/* Recent Activities */}
         <div className="card">
-          <h3 className="font-bold text-lg mb-4">⚡ Recent Activities</h3>
+          <h3 className="font-bold text-lg mb-4"><UiActivity className="erp-icon" aria-hidden="true"/> Recent Activities</h3>
           
           {recentActivities.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
-              <p className="text-4xl mb-2">📭</p>
+              <p className="text-4xl mb-2"><UiInbox className="erp-icon" aria-hidden="true"/></p>
               <p>Waiting for activities...</p>
               <p className="text-xs mt-2">Real-time events will appear here</p>
             </div>
@@ -177,7 +178,7 @@ const LiveActivity = () => {
 
       {/* All Users Status */}
       <div className="card mt-6">
-        <h3 className="font-bold text-lg mb-4">👥 All Users Status</h3>
+        <h3 className="font-bold text-lg mb-4"><UiUsers className="erp-icon" aria-hidden="true"/> All Users Status</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {users.map(user => {
             const isOnline = onlineUsers.includes(user.id);

@@ -1,3 +1,4 @@
+import { ClipboardList as UiClipboardList, FileBadge as UiFileBadge, FileText as UiFileText, GraduationCap as UiGraduationCap, IndianRupee as UiIndianRupee, RefreshCw as UiRefreshCw, Star as UiStar } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -51,7 +52,7 @@ const Certificates = () => {
     { 
       id: 'bonafide', 
       label: 'Bonafide Certificate', 
-      icon: '📋', 
+      icon: <UiClipboardList className="erp-icon" aria-hidden="true"/>,
       color: 'bg-blue-500',
       description: 'Confirms student is studying in school',
       fields: ['purpose'],
@@ -59,7 +60,7 @@ const Certificates = () => {
     { 
       id: 'character', 
       label: 'Character Certificate', 
-      icon: '⭐', 
+      icon: <UiStar className="erp-icon" aria-hidden="true"/>,
       color: 'bg-purple-500',
       description: 'Certifies good moral character',
       fields: ['fromDate', 'toDate', 'conduct'],
@@ -67,7 +68,7 @@ const Certificates = () => {
     { 
       id: 'transfer', 
       label: 'Transfer Certificate (TC)', 
-      icon: '🔄', 
+      icon: <UiRefreshCw className="erp-icon" aria-hidden="true"/>,
       color: 'bg-orange-500',
       description: 'For transferring to another school',
       fields: ['reason', 'leavingDate', 'conduct', 'promoted'],
@@ -75,7 +76,7 @@ const Certificates = () => {
     { 
       id: 'migration', 
       label: 'Migration Certificate', 
-      icon: '🎓', 
+      icon: <UiGraduationCap className="erp-icon" aria-hidden="true"/>,
       color: 'bg-green-500',
       description: 'For migration to higher education',
       fields: ['academicYear'],
@@ -83,7 +84,7 @@ const Certificates = () => {
     { 
       id: 'fee', 
       label: 'Fee Payment Certificate', 
-      icon: '💰', 
+      icon: <UiIndianRupee className="erp-icon" aria-hidden="true"/>,
       color: 'bg-yellow-500',
       description: 'Lists all paid fees',
       fields: [],
@@ -145,7 +146,7 @@ const Certificates = () => {
 
       {/* Certificate Types */}
       <div className="card mb-6">
-        <h3 className="font-semibold mb-4">📜 Available Certificates</h3>
+        <h3 className="font-semibold mb-4"><UiFileBadge className="erp-icon" aria-hidden="true"/> Available Certificates</h3>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {certificates.map(cert => (
             <div key={cert.id} className="border-2 border-gray-200 dark:border-slate-700 rounded-lg p-4 hover:border-blue-400 transition-colors text-center">
@@ -161,7 +162,7 @@ const Certificates = () => {
 
       {/* Search */}
       <div className="card mb-4">
-        <input type="text" placeholder="🔍 Search student by name or enrollment..."
+        <input type="text" placeholder="Search student by name or enrollment..."
           value={search} onChange={(e) => setSearch(e.target.value)}
           className="input-field" />
       </div>
@@ -170,13 +171,13 @@ const Certificates = () => {
       {loading ? <div className="card text-center py-8">Loading...</div> :
        filteredStudents.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">👨‍🎓</p>
+          <p className="text-6xl mb-4"><UiGraduationCap className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">No students found</p>
         </div>
       ) : (
         <div className="card p-0 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table data-records="" className="w-full">
               <thead className="bg-gray-50 dark:bg-slate-700">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase">Roll</th>
@@ -188,17 +189,17 @@ const Certificates = () => {
               <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
                 {filteredStudents.map(student => (
                   <tr key={student._id} className="hover:bg-gray-50 dark:hover:bg-slate-700">
-                    <td className="px-4 py-3 font-mono text-sm">{student.rollNumber}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Roll" className="px-4 py-3 font-mono text-sm">{student.rollNumber}</td>
+                    <td data-label="Student" className="px-4 py-3">
                       <p className="font-medium">{student.user?.name}</p>
                       <p className="text-xs text-gray-500">{student.enrollmentNumber}</p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Class" className="px-4 py-3">
                       <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
                         {student.class?.name}-{student.section}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Certificates" className="px-4 py-3">
                       <div className="flex gap-1 flex-wrap">
                         {certificates.map(cert => (
                           <button key={cert.id}
@@ -237,7 +238,7 @@ const Certificates = () => {
                 {currentCert.fields.includes('purpose') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">Purpose</label>
-                    <input type="text" value={additionalInfo.purpose || ''}
+                    <input aria-label="Purpose" type="text" value={additionalInfo.purpose || ''}
                       onChange={(e) => setAdditionalInfo({...additionalInfo, purpose: e.target.value})}
                       className="input-field" placeholder="e.g., scholarship, passport" />
                   </div>
@@ -246,7 +247,7 @@ const Certificates = () => {
                 {currentCert.fields.includes('fromDate') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">From Date</label>
-                    <input type="date" value={additionalInfo.fromDate || ''}
+                    <input aria-label="From Date" type="date" value={additionalInfo.fromDate || ''}
                       onChange={(e) => setAdditionalInfo({...additionalInfo, fromDate: e.target.value})}
                       className="input-field" />
                   </div>
@@ -255,7 +256,7 @@ const Certificates = () => {
                 {currentCert.fields.includes('toDate') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">To Date</label>
-                    <input type="date" value={additionalInfo.toDate || ''}
+                    <input aria-label="To Date" type="date" value={additionalInfo.toDate || ''}
                       onChange={(e) => setAdditionalInfo({...additionalInfo, toDate: e.target.value})}
                       className="input-field" />
                   </div>
@@ -264,7 +265,7 @@ const Certificates = () => {
                 {currentCert.fields.includes('conduct') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">Conduct</label>
-                    <select value={additionalInfo.conduct || 'EXCELLENT'}
+                    <select aria-label="Conduct" value={additionalInfo.conduct || 'EXCELLENT'}
                       onChange={(e) => setAdditionalInfo({...additionalInfo, conduct: e.target.value})}
                       className="input-field">
                       <option value="EXCELLENT">Excellent</option>
@@ -278,7 +279,7 @@ const Certificates = () => {
                 {currentCert.fields.includes('reason') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">Reason for Leaving</label>
-                    <input type="text" value={additionalInfo.reason || ''}
+                    <input aria-label="Reason for Leaving" type="text" value={additionalInfo.reason || ''}
                       onChange={(e) => setAdditionalInfo({...additionalInfo, reason: e.target.value})}
                       className="input-field" placeholder="Parents' request" />
                   </div>
@@ -287,7 +288,7 @@ const Certificates = () => {
                 {currentCert.fields.includes('leavingDate') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">Date of Leaving</label>
-                    <input type="date" value={additionalInfo.leavingDate || ''}
+                    <input aria-label="Date of Leaving" type="date" value={additionalInfo.leavingDate || ''}
                       onChange={(e) => setAdditionalInfo({...additionalInfo, leavingDate: e.target.value})}
                       className="input-field" />
                   </div>
@@ -296,7 +297,7 @@ const Certificates = () => {
                 {currentCert.fields.includes('promoted') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">Promoted</label>
-                    <select value={additionalInfo.promoted || 'YES'}
+                    <select aria-label="Promoted" value={additionalInfo.promoted || 'YES'}
                       onChange={(e) => setAdditionalInfo({...additionalInfo, promoted: e.target.value})}
                       className="input-field">
                       <option value="YES">Yes</option>
@@ -308,9 +309,9 @@ const Certificates = () => {
                 {currentCert.fields.includes('academicYear') && (
                   <div>
                     <label className="block text-sm font-medium mb-1">Academic Year</label>
-                    <input type="text" value={additionalInfo.academicYear || ''}
+                    <input aria-label="Academic Year" type="text" value={additionalInfo.academicYear || ''}
                       onChange={(e) => setAdditionalInfo({...additionalInfo, academicYear: e.target.value})}
-                      className="input-field" placeholder="2024-2025" />
+                      className="input-field" placeholder="YYYY-YYYY" />
                   </div>
                 )}
               </div>
@@ -319,7 +320,7 @@ const Certificates = () => {
             <div className="flex gap-2 justify-end">
               <button onClick={() => setShowModal(false)} className="btn-secondary">Cancel</button>
               <button onClick={generateCertificate} className="btn-primary">
-                📄 Generate PDF
+                <UiFileText className="erp-icon" aria-hidden="true"/> Generate PDF
               </button>
             </div>
           </div>

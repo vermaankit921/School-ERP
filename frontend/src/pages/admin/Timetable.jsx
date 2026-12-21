@@ -1,3 +1,4 @@
+import { Calendar as UiCalendar, Save as UiSave } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -101,7 +102,7 @@ const Timetable = () => {
 
       <div className="card mb-6">
         <label className="block text-sm font-medium mb-2">Select Class</label>
-        <select value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className="input-field max-w-md">
+        <select aria-label="Select Class" value={selectedClass} onChange={(e) => setSelectedClass(e.target.value)} className="input-field max-w-md">
           <option value="">-- Choose Class --</option>
           {classes.map(c => <option key={c._id} value={c._id}>Class {c.name} - {c.section}</option>)}
         </select>
@@ -109,7 +110,7 @@ const Timetable = () => {
 
       {!selectedClass ? (
         <div className="card text-center py-16">
-          <p className="text-5xl mb-4">📅</p>
+          <p className="text-5xl mb-4"><UiCalendar className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">Select a class to create timetable</p>
         </div>
       ) : (
@@ -118,7 +119,7 @@ const Timetable = () => {
             <div key={day} className="card">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-lg font-bold">{day}</h3>
-                <button onClick={() => saveDay(day)} className="btn-primary text-sm">💾 Save {day}</button>
+                <button onClick={() => saveDay(day)} className="btn-primary text-sm"><UiSave className="erp-icon" aria-hidden="true"/> Save {day}</button>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">

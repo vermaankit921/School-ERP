@@ -1,3 +1,4 @@
+import { CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, XCircle as UiXCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -67,7 +68,7 @@ const AllLeaves = () => {
       {loading ? <div className="card text-center py-8">Loading...</div> :
        filtered.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📋</p>
+          <p className="text-6xl mb-4"><UiClipboardList className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">No leaves</p>
         </div>
       ) : (
@@ -96,11 +97,11 @@ const AllLeaves = () => {
                 <div className="mt-3 flex gap-2">
                   <button onClick={() => handleAction(leave._id, 'approved')}
                     className="flex-1 bg-green-500 text-white px-3 py-2 rounded-lg text-sm hover:bg-green-600">
-                    ✅ Approve
+                    <UiCheckCircle className="erp-icon" aria-hidden="true"/> Approve
                   </button>
                   <button onClick={() => handleAction(leave._id, 'rejected')}
                     className="flex-1 bg-red-500 text-white px-3 py-2 rounded-lg text-sm hover:bg-red-600">
-                    ❌ Reject
+                    <UiXCircle className="erp-icon" aria-hidden="true"/> Reject
                   </button>
                 </div>
               )}

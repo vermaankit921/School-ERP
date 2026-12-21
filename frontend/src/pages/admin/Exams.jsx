@@ -1,3 +1,4 @@
+import { BarChart3 as UiBarChart3, Calendar as UiCalendar, Clock as UiClock, FileText as UiFileText, Plus as UiPlus, Save as UiSave, School as UiSchool, Trash2 as UiTrash2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -145,7 +146,7 @@ const Exams = () => {
 
       <div className="flex justify-end mb-4">
         <button onClick={() => setShowCreateModal(true)} className="btn-primary flex items-center gap-2">
-          ➕ Schedule New Exam
+          <UiPlus className="erp-icon" aria-hidden="true"/> Schedule New Exam
         </button>
       </div>
 
@@ -153,7 +154,7 @@ const Exams = () => {
         <div className="card text-center py-8">Loading...</div>
       ) : exams.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📝</p>
+          <p className="text-6xl mb-4"><UiFileText className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500 text-lg">No exams scheduled</p>
           <p className="text-gray-400 text-sm mt-2">Click "Schedule New Exam" to create one</p>
         </div>
@@ -163,7 +164,7 @@ const Exams = () => {
             <div key={exam._id} className="card hover:shadow-xl transition-shadow">
               <div className="flex items-start justify-between mb-3">
                 <div className="p-3 bg-purple-50 rounded-lg">
-                  <span className="text-2xl">📝</span>
+                  <span className="text-2xl"><UiFileText className="erp-icon" aria-hidden="true"/></span>
                 </div>
                 <span className={`text-xs px-2 py-1 rounded-full font-medium capitalize ${statusColors[exam.status]}`}>
                   {exam.status}
@@ -173,10 +174,10 @@ const Exams = () => {
               <p className="text-sm text-purple-600 font-medium mt-1">{exam.subject}</p>
               
               <div className="mt-4 space-y-2 text-sm text-gray-600">
-                <p>🏫 Class {exam.class?.name} - {exam.class?.section}</p>
-                <p>📅 {new Date(exam.examDate).toLocaleDateString()}</p>
-                <p>⏰ {exam.startTime} - {exam.endTime}</p>
-                <p>📊 Total: {exam.totalMarks} | Pass: {exam.passingMarks}</p>
+                <p><UiSchool className="erp-icon" aria-hidden="true"/> Class {exam.class?.name} - {exam.class?.section}</p>
+                <p><UiCalendar className="erp-icon" aria-hidden="true"/> {new Date(exam.examDate).toLocaleDateString()}</p>
+                <p><UiClock className="erp-icon" aria-hidden="true"/> {exam.startTime} - {exam.endTime}</p>
+                <p><UiBarChart3 className="erp-icon" aria-hidden="true"/> Total: {exam.totalMarks} | Pass: {exam.passingMarks}</p>
               </div>
 
               <div className="mt-4 pt-4 border-t flex gap-2">
@@ -184,13 +185,13 @@ const Exams = () => {
                   onClick={() => openMarksModal(exam)}
                   className="flex-1 btn-primary text-sm"
                 >
-                  📝 Upload Marks
+                  <UiFileText className="erp-icon" aria-hidden="true"/> Upload Marks
                 </button>
-                <button
+                <button aria-label="Delete"
                   onClick={() => handleDelete(exam._id)}
                   className="text-red-600 hover:bg-red-50 px-3 rounded-lg text-sm"
                 >
-                  🗑️
+                  <UiTrash2 className="erp-icon" aria-hidden="true"/>
                 </button>
               </div>
             </div>
@@ -209,13 +210,13 @@ const Exams = () => {
             <form onSubmit={handleCreate} className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1">Exam Name *</label>
-                <input type="text" value={formData.name}
+                <input aria-label="Exam Name" type="text" value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                   className="input-field" placeholder="Mid Term Exam" required />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Exam Type *</label>
-                <select value={formData.examType}
+                <select aria-label="Exam Type" value={formData.examType}
                   onChange={(e) => setFormData({...formData, examType: e.target.value})}
                   className="input-field" required>
                   <option value="unit_test">Unit Test</option>
@@ -227,7 +228,7 @@ const Exams = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Class *</label>
-                <select value={formData.class}
+                <select aria-label="Class" value={formData.class}
                   onChange={(e) => setFormData({...formData, class: e.target.value})}
                   className="input-field" required>
                   <option value="">Select Class</option>
@@ -238,37 +239,37 @@ const Exams = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Subject *</label>
-                <input type="text" value={formData.subject}
+                <input aria-label="Subject" type="text" value={formData.subject}
                   onChange={(e) => setFormData({...formData, subject: e.target.value})}
                   className="input-field" placeholder="Mathematics" required />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Exam Date *</label>
-                <input type="date" value={formData.examDate}
+                <input aria-label="Exam Date" type="date" value={formData.examDate}
                   onChange={(e) => setFormData({...formData, examDate: e.target.value})}
                   className="input-field" required />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Total Marks *</label>
-                <input type="number" value={formData.totalMarks}
+                <input aria-label="Total Marks" type="number" value={formData.totalMarks}
                   onChange={(e) => setFormData({...formData, totalMarks: e.target.value})}
                   className="input-field" required />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Start Time</label>
-                <input type="time" value={formData.startTime}
+                <input aria-label="Start Time" type="time" value={formData.startTime}
                   onChange={(e) => setFormData({...formData, startTime: e.target.value})}
                   className="input-field" />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">End Time</label>
-                <input type="time" value={formData.endTime}
+                <input aria-label="End Time" type="time" value={formData.endTime}
                   onChange={(e) => setFormData({...formData, endTime: e.target.value})}
                   className="input-field" />
               </div>
               <div className="col-span-2">
                 <label className="block text-sm font-medium mb-1">Passing Marks *</label>
-                <input type="number" value={formData.passingMarks}
+                <input aria-label="Passing Marks" type="number" value={formData.passingMarks}
                   onChange={(e) => setFormData({...formData, passingMarks: e.target.value})}
                   className="input-field" required />
               </div>
@@ -344,7 +345,7 @@ const Exams = () => {
               <div className="flex justify-end gap-2 pt-4 border-t">
                 <button type="button" onClick={() => setShowMarksModal(false)} className="btn-secondary">Cancel</button>
                 <button type="submit" className="btn-primary" disabled={students.length === 0}>
-                  💾 Save Marks
+                  <UiSave className="erp-icon" aria-hidden="true"/> Save Marks
                 </button>
               </div>
             </form>

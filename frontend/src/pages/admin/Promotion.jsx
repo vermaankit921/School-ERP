@@ -1,3 +1,5 @@
+import { AlertTriangle as UiAlertTriangle, BookOpen as UiBookOpen, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, XCircle as UiXCircle } from 'lucide-react';
+import { academicSession } from '../../utils/academicSession';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -8,7 +10,7 @@ const Promotion = () => {
   const [classes, setClasses] = useState([]);
   const [fromClass, setFromClass] = useState('');
   const [toClass, setToClass] = useState('');
-  const [academicYear, setAcademicYear] = useState('2025-2026');
+  const [academicYear, setAcademicYear] = useState(() => academicSession(1));
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [promoting, setPromoting] = useState(false);
@@ -117,7 +119,7 @@ const Promotion = () => {
       <Navbar title="Academic Promotion" subtitle="Promote students to next class for new academic year" />
 
       <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 rounded">
-        <h4 className="font-semibold text-yellow-800 mb-2">⚠️ Important:</h4>
+        <h4 className="font-semibold text-yellow-800 mb-2"><UiAlertTriangle className="erp-icon" aria-hidden="true"/> Important:</h4>
         <ul className="text-sm text-yellow-700 list-disc pl-5">
           <li>This action is permanent and cannot be undone</li>
           <li>Students with overall percentage ≥ 35% are eligible for promotion</li>
@@ -128,16 +130,16 @@ const Promotion = () => {
 
       {/* Selection Form */}
       <div className="card mb-6">
-        <h3 className="text-lg font-semibold mb-4">📋 Promotion Setup</h3>
+        <h3 className="text-lg font-semibold mb-4"><UiClipboardList className="erp-icon" aria-hidden="true"/> Promotion Setup</h3>
         
         {/* Action Selector */}
         <div className="mb-4">
           <label className="block text-sm font-medium mb-2">Action</label>
           <div className="flex gap-2">
             {[
-              { id: 'promote', label: '⬆️ Promote to Next Class', color: 'bg-green-500' },
-              { id: 'fail', label: '🔄 Hold Back (Repeat Class)', color: 'bg-yellow-500' },
-              { id: 'graduate', label: '🎓 Graduate (Pass Out)', color: 'bg-purple-500' },
+              { id: 'promote', label: 'Promote to Next Class', color: 'bg-green-500' },
+              { id: 'fail', label: 'Hold Back (Repeat Class)', color: 'bg-yellow-500' },
+              { id: 'graduate', label: 'Graduate (Pass Out)', color: 'bg-purple-500' },
             ].map(action => (
               <button key={action.id}
                 onClick={() => { setFilterAction(action.id); setPreview(null); }}
@@ -155,7 +157,7 @@ const Promotion = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">From Class *</label>
-            <select value={fromClass} onChange={(e) => setFromClass(e.target.value)}
+            <select aria-label="From Class" value={fromClass} onChange={(e) => setFromClass(e.target.value)}
               className="input-field">
               <option value="">Select source class</option>
               {classes.map(c => (
@@ -167,7 +169,7 @@ const Promotion = () => {
           {filterAction === 'promote' && (
             <div>
               <label className="block text-sm font-medium mb-1">To Class *</label>
-              <select value={toClass} onChange={(e) => setToClass(e.target.value)}
+              <select aria-label="To Class" value={toClass} onChange={(e) => setToClass(e.target.value)}
                 className="input-field">
                 <option value="">Select target class</option>
                 {classes.filter(c => c._id !== fromClass).map(c => (
@@ -179,15 +181,15 @@ const Promotion = () => {
 
           <div>
             <label className="block text-sm font-medium mb-1">New Academic Year</label>
-            <input type="text" value={academicYear}
+            <input aria-label="New Academic Year" type="text" value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
-              className="input-field" placeholder="2025-2026" />
+              className="input-field" placeholder="YYYY-YYYY" />
           </div>
         </div>
 
         <button onClick={loadPreview} disabled={loading}
           className="w-full btn-primary mt-4 disabled:opacity-50">
-          {loading ? '⏳ Loading...' : '🔍 Load Students Preview'}
+          {loading ? 'Loading...' : 'Load Students Preview'}
         </button>
       </div>
 
@@ -236,10 +238,10 @@ const Promotion = () => {
                 </button>
                 <button onClick={handlePromote} disabled={promoting || selectedStudents.length === 0}
                   className="btn-primary disabled:opacity-50">
-                  {promoting ? '⏳ Processing...' : 
-                   filterAction === 'promote' ? '⬆️ Promote Selected' :
-                   filterAction === 'fail' ? '🔄 Hold Back Selected' :
-                   '🎓 Graduate Selected'}
+                  {promoting ? 'Processing...' :
+                   filterAction === 'promote' ? 'Promote Selected' :
+                   filterAction === 'fail' ? 'Hold Back Selected' :
+                   'Graduate Selected'}
                 </button>
               </div>
             </div>
@@ -248,7 +250,7 @@ const Promotion = () => {
           {/* Students Table */}
           <div className="card p-0 overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table data-records="" className="w-full">
                 <thead className="bg-gray-50 dark:bg-slate-700">
                   <tr>
                     <th className="px-4 py-3 text-left">
@@ -270,20 +272,20 @@ const Promotion = () => {
                     <tr key={student._id} className={`hover:bg-gray-50 dark:hover:bg-slate-700 ${
                       selectedStudents.includes(student._id) ? 'bg-blue-50 dark:bg-blue-900 dark:bg-opacity-20' : ''
                     }`}>
-                      <td className="px-4 py-3">
+                      <td data-label="Select" className="px-4 py-3">
                         <input type="checkbox"
                           checked={selectedStudents.includes(student._id)}
                           onChange={() => toggleStudent(student._id)} />
                       </td>
-                      <td className="px-4 py-3 font-mono text-sm">{student.rollNumber}</td>
-                      <td className="px-4 py-3">
+                      <td data-label="Roll" className="px-4 py-3 font-mono text-sm">{student.rollNumber}</td>
+                      <td data-label="Student" className="px-4 py-3">
                         <p className="font-medium">{student.name}</p>
                         <p className="text-xs text-gray-500">{student.enrollmentNumber}</p>
                       </td>
-                      <td className="px-4 py-3 text-center">{student.totalExams}</td>
-                      <td className="px-4 py-3 text-center text-green-600 font-medium">{student.passed}</td>
-                      <td className="px-4 py-3 text-center text-red-600 font-medium">{student.failed}</td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-label="Exams" className="px-4 py-3 text-center">{student.totalExams}</td>
+                      <td data-label="Passed" className="px-4 py-3 text-center text-green-600 font-medium">{student.passed}</td>
+                      <td data-label="Failed" className="px-4 py-3 text-center text-red-600 font-medium">{student.failed}</td>
+                      <td data-label="%" className="px-4 py-3 text-center">
                         <span className={`font-bold ${
                           student.percentage >= 75 ? 'text-green-600' :
                           student.percentage >= 60 ? 'text-blue-600' :
@@ -292,18 +294,18 @@ const Promotion = () => {
                           {student.percentage}%
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td data-label="Status" className="px-4 py-3 text-center">
                         {student.totalExams === 0 ? (
                           <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-full">
-                            ⚠️ No Data
+                            <UiAlertTriangle className="erp-icon" aria-hidden="true"/> No Data
                           </span>
                         ) : student.isPassed ? (
                           <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                            ✅ Eligible
+                            <UiCheckCircle className="erp-icon" aria-hidden="true"/> Eligible
                           </span>
                         ) : (
                           <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full">
-                            ❌ Not Eligible
+                            <UiXCircle className="erp-icon" aria-hidden="true"/> Not Eligible
                           </span>
                         )}
                       </td>
@@ -318,7 +320,7 @@ const Promotion = () => {
 
       {!preview && !loading && (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📚</p>
+          <p className="text-6xl mb-4"><UiBookOpen className="erp-icon" aria-hidden="true"/></p>
           <h3 className="text-xl font-bold">Select Classes to Begin</h3>
           <p className="text-gray-500 mt-2">Choose source and target classes to preview students for promotion</p>
         </div>

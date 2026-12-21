@@ -1,3 +1,5 @@
+import AccountDialog from '../../components/AccountDialog';
+import { CreditCard as UiCreditCard, GraduationCap as UiGraduationCap, Plus as UiPlus } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 import Layout from '../../components/Layout';
@@ -29,31 +31,6 @@ const Students = () => {
 
   const [showModal, setShowModal] =
     useState(false);
-
-  const [formData, setFormData] =
-    useState({
-
-      name: '',
-
-      email: '',
-
-      password: '',
-
-      enrollmentNumber: '',
-
-      classId: '',
-
-      section: '',
-
-      rollNumber: '',
-
-      dateOfBirth: '',
-
-      gender: 'male',
-
-      phone: '',
-
-    });
 
   useEffect(() => {
 
@@ -106,65 +83,6 @@ const Students = () => {
 
       console.error(
         'Failed to fetch classes'
-      );
-
-    }
-  };
-
-  const handleSubmit = async (
-    e
-  ) => {
-
-    e.preventDefault();
-
-    try {
-
-      await API.post(
-        '/students',
-        formData
-      );
-
-      toast.success(
-        'Student added successfully!'
-      );
-
-      setShowModal(false);
-
-      fetchStudents();
-
-      setFormData({
-
-        name: '',
-
-        email: '',
-
-        password: '',
-
-        enrollmentNumber: '',
-
-        classId: '',
-
-        section: '',
-
-        rollNumber: '',
-
-        dateOfBirth: '',
-
-        gender: 'male',
-
-        phone: '',
-
-      });
-
-    } catch (error) {
-
-      toast.error(
-
-        error.response?.data
-          ?.message ||
-
-          'Failed to add student'
-
       );
 
     }
@@ -237,7 +155,7 @@ const Students = () => {
 
           <input
             type="text"
-            placeholder="🔍 Search students by name or enrollment number..."
+            placeholder="Search students by name or enrollment number..."
             value={search}
             onChange={(e) =>
               setSearch(
@@ -312,7 +230,7 @@ const Students = () => {
               className="btn-secondary flex items-center gap-2"
             >
 
-              🪪 Generate All ID Cards
+              <UiCreditCard className="erp-icon" aria-hidden="true"/> Generate All ID Cards
 
             </button>
 
@@ -325,7 +243,7 @@ const Students = () => {
               className="btn-primary flex items-center gap-2"
             >
 
-              ➕ Add Student
+              <UiPlus className="erp-icon" aria-hidden="true"/> Add Student
 
             </button>
 
@@ -341,7 +259,7 @@ const Students = () => {
 
         <div className="overflow-x-auto">
 
-          <table className="w-full">
+          <table data-records="" className="w-full">
 
             <thead>
 
@@ -408,7 +326,7 @@ const Students = () => {
 
                     <p className="text-5xl mb-4">
 
-                      👨‍🎓
+                      <UiGraduationCap className="erp-icon" aria-hidden="true"/>
 
                     </p>
 
@@ -443,7 +361,7 @@ const Students = () => {
 
                       {/* Student */}
 
-                      <td className="px-6 py-4">
+                      <td data-label="Student" className="px-6 py-4">
 
                         <div className="flex items-center gap-3">
 
@@ -481,7 +399,7 @@ const Students = () => {
 
                       {/* Enrollment */}
 
-                      <td className="px-6 py-4 text-gray-600 text-sm font-mono">
+                      <td data-label="Enrollment" className="px-6 py-4 text-gray-600 text-sm font-mono">
 
                         {student.enrollmentNumber}
 
@@ -489,7 +407,7 @@ const Students = () => {
 
                       {/* Class */}
 
-                      <td className="px-6 py-4 text-gray-600">
+                      <td data-label="Class" className="px-6 py-4 text-gray-600">
 
                         {student.class?.name ||
                           'N/A'}
@@ -498,7 +416,7 @@ const Students = () => {
 
                       {/* Section */}
 
-                      <td className="px-6 py-4 text-gray-600">
+                      <td data-label="Section" className="px-6 py-4 text-gray-600">
 
                         {student.section}
 
@@ -506,7 +424,7 @@ const Students = () => {
 
                       {/* Roll */}
 
-                      <td className="px-6 py-4 text-gray-600">
+                      <td data-label="Roll No." className="px-6 py-4 text-gray-600">
 
                         {student.rollNumber}
 
@@ -514,7 +432,7 @@ const Students = () => {
 
                       {/* Status */}
 
-                      <td className="px-6 py-4">
+                      <td data-label="Status" className="px-6 py-4">
 
                         <span
                           className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -536,7 +454,7 @@ const Students = () => {
 
                       {/* Actions */}
 
-                      <td className="px-6 py-4">
+                      <td data-label="Actions" className="px-6 py-4">
 
                         {/* ID Card */}
 
@@ -587,7 +505,7 @@ const Students = () => {
                           className="text-blue-600 hover:underline text-sm font-medium mr-3"
                         >
 
-                          🪪 ID Card
+                          <UiCreditCard className="erp-icon" aria-hidden="true"/> ID Card
 
                         </button>
 
@@ -623,180 +541,8 @@ const Students = () => {
 
       {/* Add Student Modal */}
 
-      {showModal && (
-
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-
-          <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-
-            <div className="flex items-center justify-between mb-6">
-
-              <h3 className="text-lg font-semibold">
-
-                Add New Student
-
-              </h3>
-
-              <button
-                onClick={() =>
-                  setShowModal(
-                    false
-                  )
-                }
-                className="text-gray-500 hover:text-gray-700 text-2xl"
-              >
-
-                ×
-
-              </button>
-
-            </div>
-
-            <form
-              onSubmit={
-                handleSubmit
-              }
-              className="grid grid-cols-2 gap-4"
-            >
-
-              {/* Full Name */}
-
-              <div>
-
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-
-                  Full Name *
-
-                </label>
-
-                <input
-                  type="text"
-                  value={
-                    formData.name
-                  }
-                  onChange={(e) =>
-                    setFormData({
-
-                      ...formData,
-
-                      name:
-                        e.target
-                          .value,
-
-                    })
-                  }
-                  className="input-field"
-                  required
-                />
-
-              </div>
-
-              {/* Email */}
-
-              <div>
-
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-
-                  Email *
-
-                </label>
-
-                <input
-                  type="email"
-                  value={
-                    formData.email
-                  }
-                  onChange={(e) =>
-                    setFormData({
-
-                      ...formData,
-
-                      email:
-                        e.target
-                          .value,
-
-                    })
-                  }
-                  className="input-field"
-                  required
-                />
-
-              </div>
-
-              {/* Password */}
-
-              <div>
-
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-
-                  Password *
-
-                </label>
-
-                <input
-                  type="password"
-                  value={
-                    formData.password
-                  }
-                  onChange={(e) =>
-                    setFormData({
-
-                      ...formData,
-
-                      password:
-                        e.target
-                          .value,
-
-                    })
-                  }
-                  className="input-field"
-                  required
-                  minLength={6}
-                />
-
-              </div>
-
-              {/* Phone */}
-
-              <div>
-
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-
-                  Phone
-
-                </label>
-
-                <input
-                  type="text"
-                  value={
-                    formData.phone
-                  }
-                  onChange={(e) =>
-                    setFormData({
-
-                      ...formData,
-
-                      phone:
-                        e.target
-                          .value,
-
-                    })
-                  }
-                  className="input-field"
-                />
-
-              </div>
-
-            </form>
-
-          </div>
-
-        </div>
-
-      )}
-
+      {showModal && <AccountDialog kind="Student" records={students} classes={classes} close={()=>setShowModal(false)} refresh={fetchStudents}/>}
     </Layout>
-
   );
 };
 

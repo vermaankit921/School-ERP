@@ -1,3 +1,4 @@
+import { Megaphone, Plus, Trash2, User, Calendar } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import Navbar from '../components/Navbar';
@@ -7,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 
 const Notices = () => {
   const { user } = useAuth();
+  const adminView = ['admin','superadmin'].includes(user?.role);
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -77,7 +79,7 @@ const Notices = () => {
       {canPost && (
         <div className="flex justify-end mb-4">
           <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-            ➕ Post Notice
+            {adminView ? <Plus className="erp-icon"/> : '➕'} Post Notice
           </button>
         </div>
       )}
@@ -86,7 +88,7 @@ const Notices = () => {
         <div className="card text-center py-8">Loading...</div>
       ) : notices.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📢</p>
+          <p className="text-6xl mb-4">{adminView ? <Megaphone className="erp-icon"/> : '📢'}</p>
           <p className="text-gray-500">No notices yet</p>
         </div>
       ) : (
@@ -97,7 +99,7 @@ const Notices = () => {
                 <span className="absolute top-3 right-3 bg-red-500 text-white text-xs px-2 py-1 rounded-full">📌 Pinned</span>
               )}
               <div className="flex items-start gap-4">
-                <div className="text-4xl">{typeIcons[notice.type]}</div>
+                <div className="text-4xl">{adminView ? <Megaphone size={24}/> : typeIcons[notice.type]}</div>
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-lg font-bold text-gray-800">{notice.title}</h3>
@@ -107,13 +109,13 @@ const Notices = () => {
                   </div>
                   <p className="text-gray-600 mb-3">{notice.description}</p>
                   <div className="flex items-center gap-4 text-xs text-gray-500">
-                    <span>👤 {notice.postedBy?.name} ({notice.postedBy?.role})</span>
-                    <span>📅 {new Date(notice.createdAt).toLocaleString()}</span>
+                    <span>{adminView ? <User className="erp-icon"/> : '👤'} {notice.postedBy?.name} ({notice.postedBy?.role})</span>
+                    <span>{adminView ? <Calendar className="erp-icon"/> : '📅'} {new Date(notice.createdAt).toLocaleString()}</span>
                   </div>
                 </div>
                 {canPost && (
                   <button onClick={() => handleDelete(notice._id)} className="text-red-500 hover:bg-red-100 p-2 rounded">
-                    🗑️
+                    {adminView ? <Trash2 size={16} aria-label="Delete notice"/> : '🗑️'}
                   </button>
                 )}
               </div>
@@ -149,7 +151,7 @@ const Notices = () => {
                   <select value={formData.type}
                     onChange={(e) => setFormData({...formData, type: e.target.value})}
                     className="input-field">
-                    <option value="general">📢 General</option>
+                    <option value="general">{adminView ? <Megaphone className="erp-icon"/> : '📢'} General</option>
                     <option value="urgent">🚨 Urgent</option>
                     <option value="event">🎉 Event</option>
                     <option value="holiday">🏖️ Holiday</option>

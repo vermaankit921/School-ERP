@@ -1,3 +1,4 @@
+import { BookOpen as UiBookOpen, Bus as UiBus, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, FileText as UiFileText, GraduationCap as UiGraduationCap, IndianRupee as UiIndianRupee, Lock as UiLock, Megaphone as UiMegaphone, School as UiSchool, User as UiUser, Users as UiUsers, Wallet as UiWallet } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -28,11 +29,11 @@ const ActivityLogs = () => {
   };
 
   const moduleIcons = {
-    student: '👨‍🎓', teacher: '👨‍🏫', parent: '👨‍👩‍👧',
-    class: '🏫', fee: '💰', attendance: '✅',
-    exam: '📝', notice: '📢', library: '📚',
-    transport: '🚌', salary: '💵', auth: '🔐',
-    other: '📋',
+    student: <UiGraduationCap className="erp-icon" aria-hidden="true"/>, teacher: <UiUser className="erp-icon" aria-hidden="true"/>, parent: <UiUsers className="erp-icon" aria-hidden="true"/>,
+    class: <UiSchool className="erp-icon" aria-hidden="true"/>, fee: <UiIndianRupee className="erp-icon" aria-hidden="true"/>, attendance: <UiCheckCircle className="erp-icon" aria-hidden="true"/>,
+    exam: <UiFileText className="erp-icon" aria-hidden="true"/>, notice: <UiMegaphone className="erp-icon" aria-hidden="true"/>, library: <UiBookOpen className="erp-icon" aria-hidden="true"/>,
+    transport: <UiBus className="erp-icon" aria-hidden="true"/>, salary: <UiWallet className="erp-icon" aria-hidden="true"/>, auth: <UiLock className="erp-icon" aria-hidden="true"/>,
+    other: <UiClipboardList className="erp-icon" aria-hidden="true"/>,
   };
 
   const moduleColors = {
@@ -73,14 +74,14 @@ const ActivityLogs = () => {
       {/* Filters */}
       <div className="card mb-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input type="text" placeholder="🔍 Search by user, action..."
+          <input type="text" placeholder="Search by user, action..."
             value={filter} onChange={(e) => setFilter(e.target.value)}
             className="input-field" />
           <select value={moduleFilter} onChange={(e) => setModuleFilter(e.target.value)}
             className="input-field">
             <option value="">All Modules</option>
             {Object.keys(moduleIcons).map(m => (
-              <option key={m} value={m}>{moduleIcons[m]} {m.charAt(0).toUpperCase() + m.slice(1)}</option>
+              <option key={m} value={m}>{m.charAt(0).toUpperCase() + m.slice(1)}</option>
             ))}
           </select>
         </div>
@@ -116,13 +117,13 @@ const ActivityLogs = () => {
         <div className="card text-center py-8">Loading...</div>
       ) : filtered.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📋</p>
+          <p className="text-6xl mb-4"><UiClipboardList className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">No activity logs found</p>
         </div>
       ) : (
         <div className="card p-0 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table data-records="" className="w-full">
               <thead className="bg-gray-50 dark:bg-slate-700">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
@@ -135,7 +136,7 @@ const ActivityLogs = () => {
               <tbody className="divide-y divide-gray-100 dark:divide-slate-700">
                 {filtered.map(log => (
                   <tr key={log._id} className="hover:bg-gray-50 dark:hover:bg-slate-700">
-                    <td className="px-4 py-3">
+                    <td data-label="User" className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-xs">
                           {log.user?.name?.charAt(0)}
@@ -146,14 +147,14 @@ const ActivityLogs = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm font-medium">{log.action}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Action" className="px-4 py-3 text-sm font-medium">{log.action}</td>
+                    <td data-label="Module" className="px-4 py-3">
                       <span className={`text-xs px-2 py-1 rounded-full font-medium ${moduleColors[log.module] || 'bg-gray-100'}`}>
                         {moduleIcons[log.module]} {log.module}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-600 truncate max-w-xs">{log.description}</td>
-                    <td className="px-4 py-3 text-sm text-gray-500">{getTimeAgo(log.createdAt)}</td>
+                    <td data-label="Description" className="px-4 py-3 text-sm text-gray-600 truncate max-w-xs">{log.description}</td>
+                    <td data-label="When" className="px-4 py-3 text-sm text-gray-500">{getTimeAgo(log.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,3 +1,4 @@
+import { CheckCircle as UiCheckCircle, IndianRupee as UiIndianRupee, Plus as UiPlus, TrendingDown as UiTrendingDown, Wallet as UiWallet } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -105,20 +106,20 @@ const Salaries = () => {
 
       <div className="flex justify-end mb-4">
         <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-          ➕ Create Salary
+          <UiPlus className="erp-icon" aria-hidden="true"/> Create Salary
         </button>
       </div>
 
       {loading ? <div className="card text-center py-8">Loading...</div> :
        salaries.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">💵</p>
+          <p className="text-6xl mb-4"><UiWallet className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">No salary records</p>
         </div>
       ) : (
         <div className="card p-0 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table data-records="" className="w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-4 py-3 text-left">Teacher</th>
@@ -134,16 +135,16 @@ const Salaries = () => {
               <tbody className="divide-y divide-gray-100">
                 {salaries.map(s => (
                   <tr key={s._id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3">
+                    <td data-label="Teacher" className="px-4 py-3">
                       <p className="font-medium">{s.teacher?.user?.name}</p>
                       <p className="text-xs text-gray-500">{s.teacher?.employeeId}</p>
                     </td>
-                    <td className="px-4 py-3">{s.month} {s.year}</td>
-                    <td className="px-4 py-3">₹{s.basicSalary?.toLocaleString()}</td>
-                    <td className="px-4 py-3 text-green-600 font-medium">₹{s.grossSalary?.toLocaleString()}</td>
-                    <td className="px-4 py-3 text-red-600">₹{s.totalDeductions?.toLocaleString()}</td>
-                    <td className="px-4 py-3 font-bold text-blue-600">₹{s.netSalary?.toLocaleString()}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Period" className="px-4 py-3">{s.month} {s.year}</td>
+                    <td data-label="Basic" className="px-4 py-3">₹{s.basicSalary?.toLocaleString()}</td>
+                    <td data-label="Gross" className="px-4 py-3 text-green-600 font-medium">₹{s.grossSalary?.toLocaleString()}</td>
+                    <td data-label="Deductions" className="px-4 py-3 text-red-600">₹{s.totalDeductions?.toLocaleString()}</td>
+                    <td data-label="Net" className="px-4 py-3 font-bold text-blue-600">₹{s.netSalary?.toLocaleString()}</td>
+                    <td data-label="Status" className="px-4 py-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
                         s.status === 'paid' ? 'bg-green-100 text-green-700' :
                         s.status === 'processing' ? 'bg-blue-100 text-blue-700' :
@@ -152,10 +153,10 @@ const Salaries = () => {
                         {s.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Action" className="px-4 py-3">
                       {s.status !== 'paid' && (
                         <button onClick={() => handlePay(s._id)} className="text-green-600 hover:underline text-xs font-medium">
-                          ✅ Pay
+                          <UiCheckCircle className="erp-icon" aria-hidden="true"/> Pay
                         </button>
                       )}
                     </td>
@@ -172,14 +173,14 @@ const Salaries = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between mb-6">
-              <h3 className="text-lg font-semibold">💵 Create Salary</h3>
+              <h3 className="text-lg font-semibold"><UiWallet className="erp-icon" aria-hidden="true"/> Create Salary</h3>
               <button onClick={() => setShowModal(false)} className="text-2xl">×</button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-3">
                   <label className="block text-sm font-medium mb-1">Teacher *</label>
-                  <select value={formData.teacher}
+                  <select aria-label="Teacher" value={formData.teacher}
                     onChange={(e) => handleTeacherSelect(e.target.value)}
                     className="input-field" required>
                     <option value="">Select Teacher</option>
@@ -188,7 +189,7 @@ const Salaries = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Month *</label>
-                  <select value={formData.month}
+                  <select aria-label="Month" value={formData.month}
                     onChange={(e) => setFormData({...formData, month: e.target.value})}
                     className="input-field" required>
                     {months.map(m => <option key={m} value={m}>{m}</option>)}
@@ -196,69 +197,69 @@ const Salaries = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Year *</label>
-                  <input type="number" value={formData.year}
+                  <input aria-label="Year" type="number" value={formData.year}
                     onChange={(e) => setFormData({...formData, year: e.target.value})}
                     className="input-field" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Basic Salary *</label>
-                  <input type="number" value={formData.basicSalary}
+                  <input aria-label="Basic Salary" type="number" value={formData.basicSalary}
                     onChange={(e) => setFormData({...formData, basicSalary: parseFloat(e.target.value) || 0})}
                     className="input-field" required />
                 </div>
               </div>
 
-              <h4 className="font-semibold text-green-700 pt-2">💰 Earnings (Allowances)</h4>
+              <h4 className="font-semibold text-green-700 pt-2"><UiIndianRupee className="erp-icon" aria-hidden="true"/> Earnings (Allowances)</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">HRA</label>
-                  <input type="number" value={formData.hra}
+                  <input aria-label="HRA" type="number" value={formData.hra}
                     onChange={(e) => setFormData({...formData, hra: parseFloat(e.target.value) || 0})}
                     className="input-field" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Transport</label>
-                  <input type="number" value={formData.transportAllowance}
+                  <input aria-label="Transport" type="number" value={formData.transportAllowance}
                     onChange={(e) => setFormData({...formData, transportAllowance: parseFloat(e.target.value) || 0})}
                     className="input-field" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Medical</label>
-                  <input type="number" value={formData.medicalAllowance}
+                  <input aria-label="Medical" type="number" value={formData.medicalAllowance}
                     onChange={(e) => setFormData({...formData, medicalAllowance: parseFloat(e.target.value) || 0})}
                     className="input-field" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Bonus</label>
-                  <input type="number" value={formData.bonus}
+                  <input aria-label="Bonus" type="number" value={formData.bonus}
                     onChange={(e) => setFormData({...formData, bonus: parseFloat(e.target.value) || 0})}
                     className="input-field" />
                 </div>
               </div>
 
-              <h4 className="font-semibold text-red-700 pt-2">📉 Deductions</h4>
+              <h4 className="font-semibold text-red-700 pt-2"><UiTrendingDown className="erp-icon" aria-hidden="true"/> Deductions</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">PF</label>
-                  <input type="number" value={formData.pf}
+                  <input aria-label="PF" type="number" value={formData.pf}
                     onChange={(e) => setFormData({...formData, pf: parseFloat(e.target.value) || 0})}
                     className="input-field" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Tax (TDS)</label>
-                  <input type="number" value={formData.tax}
+                  <input aria-label="Tax (TDS)" type="number" value={formData.tax}
                     onChange={(e) => setFormData({...formData, tax: parseFloat(e.target.value) || 0})}
                     className="input-field" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Leave Deduction</label>
-                  <input type="number" value={formData.leaveDeduction}
+                  <input aria-label="Leave Deduction" type="number" value={formData.leaveDeduction}
                     onChange={(e) => setFormData({...formData, leaveDeduction: parseFloat(e.target.value) || 0})}
                     className="input-field" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Other</label>
-                  <input type="number" value={formData.otherDeductions}
+                  <input aria-label="Other" type="number" value={formData.otherDeductions}
                     onChange={(e) => setFormData({...formData, otherDeductions: parseFloat(e.target.value) || 0})}
                     className="input-field" />
                 </div>

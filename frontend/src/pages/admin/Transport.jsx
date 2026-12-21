@@ -1,3 +1,4 @@
+import { Bus as UiBus, Clock as UiClock, GraduationCap as UiGraduationCap, IndianRupee as UiIndianRupee, MapPin as UiMapPin, Phone as UiPhone, Plus as UiPlus, Trash2 as UiTrash2, User as UiUser, Users as UiUsers } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -110,14 +111,14 @@ const Transport = () => {
 
       <div className="flex justify-end mb-4">
         <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-          ➕ Add Bus
+          <UiPlus className="erp-icon" aria-hidden="true"/> Add Bus
         </button>
       </div>
 
       {loading ? <div className="card text-center py-8">Loading...</div> :
        buses.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">🚌</p>
+          <p className="text-6xl mb-4"><UiBus className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">No buses yet</p>
         </div>
       ) : (
@@ -127,7 +128,7 @@ const Transport = () => {
               <div className="flex justify-between items-start mb-3">
                 <div className="flex items-center gap-3">
                   <div className="p-3 bg-yellow-50 rounded-lg">
-                    <span className="text-3xl">🚌</span>
+                    <span className="text-3xl"><UiBus className="erp-icon" aria-hidden="true"/></span>
                   </div>
                   <div>
                     <h3 className="font-bold text-lg">{bus.busNumber}</h3>
@@ -144,17 +145,17 @@ const Transport = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-sm mb-3">
-                <p>🧑 Driver: <strong>{bus.driverName}</strong></p>
-                <p>📞 {bus.driverPhone}</p>
-                <p>👥 Capacity: <strong>{bus.capacity}</strong></p>
-                <p>💰 Fee: ₹{bus.monthlyFee}/mo</p>
-                <p>⏰ {bus.startTime} - {bus.endTime}</p>
-                <p>👨‍🎓 Students: <strong>{bus.students?.length || 0}</strong></p>
+                <p><UiUser className="erp-icon" aria-hidden="true"/> Driver: <strong>{bus.driverName}</strong></p>
+                <p><UiPhone className="erp-icon" aria-hidden="true"/> {bus.driverPhone}</p>
+                <p><UiUsers className="erp-icon" aria-hidden="true"/> Capacity: <strong>{bus.capacity}</strong></p>
+                <p><UiIndianRupee className="erp-icon" aria-hidden="true"/> Fee: ₹{bus.monthlyFee}/mo</p>
+                <p><UiClock className="erp-icon" aria-hidden="true"/> {bus.startTime} - {bus.endTime}</p>
+                <p><UiGraduationCap className="erp-icon" aria-hidden="true"/> Students: <strong>{bus.students?.length || 0}</strong></p>
               </div>
 
               {bus.stops?.length > 0 && (
                 <div className="bg-blue-50 p-2 rounded text-xs">
-                  <strong>📍 Stops:</strong> {bus.stops.map(s => s.stopName).join(' → ')}
+                  <strong><UiMapPin className="erp-icon" aria-hidden="true"/> Stops:</strong> {bus.stops.map(s => s.stopName).join(' → ')}
                 </div>
               )}
 
@@ -175,11 +176,11 @@ const Transport = () => {
               <div className="flex gap-2 mt-3">
                 <button onClick={() => { setSelectedBus(bus); setShowAssignModal(true); }}
                   className="flex-1 btn-primary text-sm">
-                  ➕ Assign Student
+                  <UiPlus className="erp-icon" aria-hidden="true"/> Assign Student
                 </button>
-                <button onClick={() => handleDelete(bus._id)}
+                <button aria-label="Delete" onClick={() => handleDelete(bus._id)}
                   className="text-red-600 hover:bg-red-50 px-3 rounded-lg text-sm">
-                  🗑️
+                  <UiTrash2 className="erp-icon" aria-hidden="true"/>
                 </button>
               </div>
             </div>
@@ -192,56 +193,56 @@ const Transport = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between mb-6">
-              <h3 className="text-lg font-semibold">🚌 Add New Bus</h3>
+              <h3 className="text-lg font-semibold"><UiBus className="erp-icon" aria-hidden="true"/> Add New Bus</h3>
               <button onClick={() => setShowModal(false)} className="text-2xl">×</button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Bus Number *</label>
-                  <input type="text" value={formData.busNumber}
+                  <input aria-label="Bus Number" type="text" value={formData.busNumber}
                     onChange={(e) => setFormData({...formData, busNumber: e.target.value})}
                     className="input-field" placeholder="MH-12-AB-1234" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Route Name *</label>
-                  <input type="text" value={formData.routeName}
+                  <input aria-label="Route Name" type="text" value={formData.routeName}
                     onChange={(e) => setFormData({...formData, routeName: e.target.value})}
                     className="input-field" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Driver Name *</label>
-                  <input type="text" value={formData.driverName}
+                  <input aria-label="Driver Name" type="text" value={formData.driverName}
                     onChange={(e) => setFormData({...formData, driverName: e.target.value})}
                     className="input-field" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Driver Phone *</label>
-                  <input type="text" value={formData.driverPhone}
+                  <input aria-label="Driver Phone" type="text" value={formData.driverPhone}
                     onChange={(e) => setFormData({...formData, driverPhone: e.target.value})}
                     className="input-field" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Capacity</label>
-                  <input type="number" value={formData.capacity}
+                  <input aria-label="Capacity" type="number" value={formData.capacity}
                     onChange={(e) => setFormData({...formData, capacity: e.target.value})}
                     className="input-field" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Monthly Fee</label>
-                  <input type="number" value={formData.monthlyFee}
+                  <input aria-label="Monthly Fee" type="number" value={formData.monthlyFee}
                     onChange={(e) => setFormData({...formData, monthlyFee: e.target.value})}
                     className="input-field" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Start Time</label>
-                  <input type="time" value={formData.startTime}
+                  <input aria-label="Start Time" type="time" value={formData.startTime}
                     onChange={(e) => setFormData({...formData, startTime: e.target.value})}
                     className="input-field" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">End Time</label>
-                  <input type="time" value={formData.endTime}
+                  <input aria-label="End Time" type="time" value={formData.endTime}
                     onChange={(e) => setFormData({...formData, endTime: e.target.value})}
                     className="input-field" />
                 </div>

@@ -1,3 +1,4 @@
+import { IndianRupee as UiIndianRupee, School as UiSchool, Users as UiUsers } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -14,6 +15,7 @@ const Reports = () => {
   });
   const [genderData, setGenderData] = useState([]);
   const [classData, setClassData] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -51,42 +53,42 @@ const Reports = () => {
       const female = students.filter(s => s.gender === 'female').length;
       const other = students.filter(s => s.gender === 'other').length;
       setGenderData([
-        { name: 'Male', value: male, color: '#3b82f6' },
-        { name: 'Female', value: female, color: '#ec4899' },
-        { name: 'Other', value: other, color: '#8b5cf6' },
+        { name: 'Male', value: male, color: '#568579' },
+        { name: 'Female', value: female, color: '#c48971' },
+        { name: 'Other', value: other, color: '#9086ad' },
       ]);
 
       // Class distribution
       const classCount = {};
       students.forEach(s => {
-        const key = s.class?.name ? `Class ${s.class.name}` : 'Unassigned';
+        const key = s.class?.name?.replace(/^class\s+/i, '') || 'Unassigned';
         classCount[key] = (classCount[key] || 0) + 1;
       });
       setClassData(Object.entries(classCount).map(([name, value]) => ({ name, value })));
-    } catch (e) {
-      console.error(e);
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
   };
 
   const overviewData = [
-    { name: 'Students', value: stats.students, color: '#3b82f6' },
-    { name: 'Teachers', value: stats.teachers, color: '#10b981' },
-    { name: 'Parents', value: stats.parents, color: '#f59e0b' },
-    { name: 'Classes', value: stats.classes, color: '#8b5cf6' },
+    { name: 'Students', value: stats.students, color: '#568579' },
+    { name: 'Teachers', value: stats.teachers, color: '#479776' },
+    { name: 'Parents', value: stats.parents, color: '#d1a15b' },
+    { name: 'Classes', value: stats.classes, color: '#9086ad' },
   ];
 
   const feeData = [
-    { name: 'Paid', value: stats.paidFees, color: '#10b981' },
-    { name: 'Pending', value: stats.pendingFees, color: '#ef4444' },
+    { name: 'Paid', value: stats.paidFees, color: '#479776' },
+    { name: 'Pending', value: stats.pendingFees, color: '#c3706c' },
   ];
 
   return (
     <Layout>
       <Navbar title="Reports & Analytics" subtitle="Comprehensive school analytics" />
 
-      {loading ? <div className="card text-center py-8">Loading...</div> : (
+      {failed ? <p className="erp-warning" role="alert">Reports could not load. Refresh to try again.</p> : loading ? <div className="card text-center py-8">Loading...</div> : (
         <>
           {/* Key Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -127,7 +129,7 @@ const Reports = () => {
           {/* Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <div className="card">
-              <h3 className="text-lg font-semibold mb-4">👥 Gender Distribution</h3>
+              <h3 className="text-lg font-semibold mb-4"><UiUsers className="erp-icon" aria-hidden="true"/> Gender Distribution</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie data={genderData} cx="50%" cy="50%" innerRadius={50} outerRadius={90} dataKey="value" label>
@@ -140,7 +142,7 @@ const Reports = () => {
             </div>
 
             <div className="card">
-              <h3 className="text-lg font-semibold mb-4">💰 Fee Collection</h3>
+              <h3 className="text-lg font-semibold mb-4"><UiIndianRupee className="erp-icon" aria-hidden="true"/> Fee Collection</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie data={feeData} cx="50%" cy="50%" innerRadius={50} outerRadius={90} dataKey="value" label={(e) => `₹${e.value}`}>
@@ -154,14 +156,14 @@ const Reports = () => {
           </div>
 
           <div className="card mb-6">
-            <h3 className="text-lg font-semibold mb-4">🏫 Students per Class</h3>
+            <h3 className="text-lg font-semibold mb-4"><UiSchool className="erp-icon" aria-hidden="true"/> Students per Class</h3>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={classData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="value" fill="#3b82f6" />
+                <Bar dataKey="value" fill="#568579" />
               </BarChart>
             </ResponsiveContainer>
           </div>

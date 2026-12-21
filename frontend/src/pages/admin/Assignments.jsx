@@ -1,3 +1,4 @@
+import { BarChart3 as UiBarChart3, Calendar as UiCalendar, ClipboardList as UiClipboardList, Download as UiDownload, FileText as UiFileText, Inbox as UiInbox, Plus as UiPlus, Save as UiSave, School as UiSchool, Trash2 as UiTrash2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -98,7 +99,7 @@ const Assignments = () => {
 
       <div className="flex justify-end mb-4">
         <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-          ➕ Create Assignment
+          <UiPlus className="erp-icon" aria-hidden="true"/> Create Assignment
         </button>
       </div>
 
@@ -106,7 +107,7 @@ const Assignments = () => {
         <div className="card text-center py-8">Loading...</div>
       ) : assignments.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📋</p>
+          <p className="text-6xl mb-4"><UiClipboardList className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">No assignments yet</p>
         </div>
       ) : (
@@ -115,7 +116,7 @@ const Assignments = () => {
             <div key={assignment._id} className="card hover:shadow-xl transition-shadow">
               <div className="flex justify-between items-start mb-3">
                 <div className="p-3 bg-purple-50 rounded-lg">
-                  <span className="text-2xl">📋</span>
+                  <span className="text-2xl"><UiClipboardList className="erp-icon" aria-hidden="true"/></span>
                 </div>
                 <span className={`text-xs px-2 py-1 rounded-full font-medium ${
                   isOverdue(assignment.dueDate) ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
@@ -128,18 +129,18 @@ const Assignments = () => {
               <p className="text-xs text-gray-500 mt-2 line-clamp-2">{assignment.description}</p>
 
               <div className="mt-4 space-y-1 text-sm text-gray-600">
-                <p>🏫 Class {assignment.class?.name} - {assignment.class?.section}</p>
-                <p>📅 Due: {new Date(assignment.dueDate).toLocaleDateString()}</p>
-                <p>📊 Total: {assignment.totalMarks} marks</p>
-                <p>📝 Submissions: {assignment.submissions?.length || 0}</p>
+                <p><UiSchool className="erp-icon" aria-hidden="true"/> Class {assignment.class?.name} - {assignment.class?.section}</p>
+                <p><UiCalendar className="erp-icon" aria-hidden="true"/> Due: {new Date(assignment.dueDate).toLocaleDateString()}</p>
+                <p><UiBarChart3 className="erp-icon" aria-hidden="true"/> Total: {assignment.totalMarks} marks</p>
+                <p><UiFileText className="erp-icon" aria-hidden="true"/> Submissions: {assignment.submissions?.length || 0}</p>
               </div>
 
               <div className="mt-4 pt-4 border-t flex gap-2">
                 <button onClick={() => viewSubmissions(assignment)} className="flex-1 btn-primary text-sm">
-                  📥 View Submissions
+                  <UiDownload className="erp-icon" aria-hidden="true"/> View Submissions
                 </button>
-                <button onClick={() => handleDelete(assignment._id)} className="text-red-600 hover:bg-red-50 px-3 rounded-lg text-sm">
-                  🗑️
+                <button aria-label="Delete" onClick={() => handleDelete(assignment._id)} className="text-red-600 hover:bg-red-50 px-3 rounded-lg text-sm">
+                  <UiTrash2 className="erp-icon" aria-hidden="true"/>
                 </button>
               </div>
             </div>
@@ -152,32 +153,32 @@ const Assignments = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-2xl">
             <div className="flex justify-between mb-6">
-              <h3 className="text-lg font-semibold">📋 Create Assignment</h3>
+              <h3 className="text-lg font-semibold"><UiClipboardList className="erp-icon" aria-hidden="true"/> Create Assignment</h3>
               <button onClick={() => setShowModal(false)} className="text-2xl">×</button>
             </div>
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-1">Title *</label>
-                <input type="text" value={formData.title}
+                <input aria-label="Title" type="text" value={formData.title}
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
                   className="input-field" required />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Description *</label>
-                <textarea value={formData.description}
+                <textarea aria-label="Description" value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
                   className="input-field" rows={4} required />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Subject *</label>
-                  <input type="text" value={formData.subject}
+                  <input aria-label="Subject" type="text" value={formData.subject}
                     onChange={(e) => setFormData({...formData, subject: e.target.value})}
                     className="input-field" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Class *</label>
-                  <select value={formData.class}
+                  <select aria-label="Class" value={formData.class}
                     onChange={(e) => setFormData({...formData, class: e.target.value})}
                     className="input-field" required>
                     <option value="">Select</option>
@@ -188,13 +189,13 @@ const Assignments = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Due Date *</label>
-                  <input type="datetime-local" value={formData.dueDate}
+                  <input aria-label="Due Date" type="datetime-local" value={formData.dueDate}
                     onChange={(e) => setFormData({...formData, dueDate: e.target.value})}
                     className="input-field" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Total Marks *</label>
-                  <input type="number" value={formData.totalMarks}
+                  <input aria-label="Total Marks" type="number" value={formData.totalMarks}
                     onChange={(e) => setFormData({...formData, totalMarks: e.target.value})}
                     className="input-field" required />
                 </div>
@@ -214,7 +215,7 @@ const Assignments = () => {
           <div className="bg-white rounded-xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between mb-4">
               <div>
-                <h3 className="text-lg font-semibold">📥 Submissions</h3>
+                <h3 className="text-lg font-semibold"><UiDownload className="erp-icon" aria-hidden="true"/> Submissions</h3>
                 <p className="text-sm text-gray-500">{selectedAssignment.title}</p>
               </div>
               <button onClick={() => setShowSubmissions(false)} className="text-2xl">×</button>
@@ -222,7 +223,7 @@ const Assignments = () => {
 
             {selectedAssignment.submissions?.length === 0 ? (
               <div className="text-center py-12">
-                <p className="text-5xl mb-4">📭</p>
+                <p className="text-5xl mb-4"><UiInbox className="erp-icon" aria-hidden="true"/></p>
                 <p className="text-gray-500">No submissions yet</p>
               </div>
             ) : (
@@ -272,7 +273,7 @@ const Assignments = () => {
                         })}
                         className="input-field text-sm col-span-1" />
                       <button onClick={() => handleGrade(sub.student._id)} className="btn-primary text-sm">
-                        💾 Grade
+                        <UiSave className="erp-icon" aria-hidden="true"/> Grade
                       </button>
                     </div>
 

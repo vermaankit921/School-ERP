@@ -1,3 +1,5 @@
+import { CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, IndianRupee as UiIndianRupee, Plus as UiPlus, Trash2 as UiTrash2 } from 'lucide-react';
+import { academicSession } from '../../utils/academicSession';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -14,7 +16,7 @@ const Fees = () => {
   
   const [bulkData, setBulkData] = useState({
     classId: '', feeType: 'tuition', amount: 0,
-    dueDate: '', month: '', academicYear: '2024-2025',
+    dueDate: '', month: '', academicYear: academicSession(),
   });
 
   useEffect(() => {
@@ -63,7 +65,7 @@ const Fees = () => {
       toast.success(res.data.message);
       setShowBulkModal(false);
       fetchFees();
-      setBulkData({ classId: '', feeType: 'tuition', amount: 0, dueDate: '', month: '', academicYear: '2024-2025' });
+      setBulkData({ classId: '', feeType: 'tuition', amount: 0, dueDate: '', month: '', academicYear: academicSession() });
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to create fees');
     }
@@ -124,7 +126,7 @@ const Fees = () => {
             ))}
           </div>
           <button onClick={() => setShowBulkModal(true)} className="btn-primary flex items-center gap-2">
-            ➕ Bulk Create Fees
+            <UiPlus className="erp-icon" aria-hidden="true"/> Bulk Create Fees
           </button>
         </div>
       </div>
@@ -134,13 +136,13 @@ const Fees = () => {
         <div className="card text-center py-8">Loading...</div>
       ) : fees.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">💰</p>
+          <p className="text-6xl mb-4"><UiIndianRupee className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">No fee records found</p>
         </div>
       ) : (
         <div className="card p-0 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table data-records="" className="w-full">
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Receipt</th>
@@ -155,36 +157,36 @@ const Fees = () => {
               <tbody className="divide-y divide-gray-100">
                 {fees.map(fee => (
                   <tr key={fee._id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-xs font-mono text-gray-500">{fee.receiptNumber}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Receipt" className="px-4 py-3 text-xs font-mono text-gray-500">{fee.receiptNumber}</td>
+                    <td data-label="Student" className="px-4 py-3">
                       <p className="font-medium text-gray-800">{fee.student?.user?.name || 'N/A'}</p>
                       <p className="text-xs text-gray-500">Class {fee.student?.class?.name || 'N/A'}</p>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Type" className="px-4 py-3">
                       <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full capitalize">
                         {fee.feeType}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-bold text-gray-800">₹{fee.amount}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
+                    <td data-label="Amount" className="px-4 py-3 font-bold text-gray-800">₹{fee.amount}</td>
+                    <td data-label="Due Date" className="px-4 py-3 text-sm text-gray-600">
                       {new Date(fee.dueDate).toLocaleDateString()}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${statusColors[fee.status]}`}>
                         {fee.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Actions" className="px-4 py-3">
                       <div className="flex gap-1">
                         {fee.status !== 'paid' && (
                           <button onClick={() => handleMarkPaid(fee._id)}
                             className="text-green-600 hover:bg-green-50 px-2 py-1 rounded text-xs font-medium">
-                            ✅ Pay
+                            <UiCheckCircle className="erp-icon" aria-hidden="true"/> Pay
                           </button>
                         )}
-                        <button onClick={() => handleDelete(fee._id)}
+                        <button aria-label="Delete" onClick={() => handleDelete(fee._id)}
                           className="text-red-600 hover:bg-red-50 px-2 py-1 rounded text-xs">
-                          🗑️
+                          <UiTrash2 className="erp-icon" aria-hidden="true"/>
                         </button>
                       </div>
                     </td>
@@ -201,14 +203,14 @@ const Fees = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl p-6 w-full max-w-xl">
             <div className="flex justify-between mb-6">
-              <h3 className="text-lg font-semibold">📋 Bulk Create Fees</h3>
+              <h3 className="text-lg font-semibold"><UiClipboardList className="erp-icon" aria-hidden="true"/> Bulk Create Fees</h3>
               <button onClick={() => setShowBulkModal(false)} className="text-2xl">×</button>
             </div>
             <p className="text-sm text-gray-500 mb-4">This will create fee records for ALL students in the selected class.</p>
             <form onSubmit={handleBulkCreate} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-1">Class *</label>
-                <select value={bulkData.classId}
+                <select aria-label="Class" value={bulkData.classId}
                   onChange={(e) => setBulkData({...bulkData, classId: e.target.value})}
                   className="input-field" required>
                   <option value="">Select Class</option>
@@ -220,7 +222,7 @@ const Fees = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Fee Type *</label>
-                  <select value={bulkData.feeType}
+                  <select aria-label="Fee Type" value={bulkData.feeType}
                     onChange={(e) => setBulkData({...bulkData, feeType: e.target.value})}
                     className="input-field" required>
                     <option value="tuition">Tuition</option>
@@ -234,7 +236,7 @@ const Fees = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Amount (₹) *</label>
-                  <input type="number" value={bulkData.amount}
+                  <input aria-label="Amount (₹)" type="number" value={bulkData.amount}
                     onChange={(e) => setBulkData({...bulkData, amount: e.target.value})}
                     className="input-field" required />
                 </div>
@@ -242,17 +244,20 @@ const Fees = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Due Date *</label>
-                  <input type="date" value={bulkData.dueDate}
+                  <input aria-label="Due Date" type="date" value={bulkData.dueDate}
                     onChange={(e) => setBulkData({...bulkData, dueDate: e.target.value})}
                     className="input-field" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Month</label>
-                  <input type="text" value={bulkData.month}
+                  <input aria-label="Month" type="text" value={bulkData.month}
                     onChange={(e) => setBulkData({...bulkData, month: e.target.value})}
-                    className="input-field" placeholder="e.g., January 2025" />
+                    className="input-field" placeholder="e.g., January" />
                 </div>
               </div>
+              <label className="block text-sm font-medium">Academic year
+                <input className="input-field mt-1" value={bulkData.academicYear} required pattern="[0-9]{4}-[0-9]{4}" onChange={e => setBulkData({...bulkData,academicYear:e.target.value})}/>
+              </label>
               <div className="flex justify-end gap-2 pt-4 border-t">
                 <button type="button" onClick={() => setShowBulkModal(false)} className="btn-secondary">Cancel</button>
                 <button type="submit" className="btn-primary">Create Fees</button>

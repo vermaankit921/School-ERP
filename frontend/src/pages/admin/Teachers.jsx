@@ -1,3 +1,5 @@
+import AccountDialog from '../../components/AccountDialog';
+import { CreditCard as UiCreditCard, Plus as UiPlus, Trash2 as UiTrash2, User as UiUser } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 import Layout from '../../components/Layout';
@@ -23,36 +25,9 @@ const Teachers = () => {
   const [search, setSearch] =
     useState('');
 
+  const [details, setDetails] = useState(null);
   const [showModal, setShowModal] =
     useState(false);
-
-  const [formData, setFormData] =
-    useState({
-
-      name: '',
-
-      email: '',
-
-      password: '',
-
-      phone: '',
-
-      employeeId: '',
-
-      subjects: '',
-
-      qualification: '',
-
-      experience: 0,
-
-      salary: 0,
-
-      dateOfJoining:
-        new Date()
-          .toISOString()
-          .split('T')[0],
-
-    });
 
   useEffect(() => {
 
@@ -83,84 +58,6 @@ const Teachers = () => {
       } finally {
 
         setLoading(false);
-
-      }
-    };
-
-  const handleSubmit =
-    async (e) => {
-
-      e.preventDefault();
-
-      try {
-
-        const data = {
-
-          ...formData,
-
-          subjects:
-            formData.subjects
-
-              .split(',')
-
-              .map((s) =>
-                s.trim()
-              )
-
-              .filter(Boolean),
-
-        };
-
-        await API.post(
-          '/teachers',
-          data
-        );
-
-        toast.success(
-          'Teacher added successfully!'
-        );
-
-        setShowModal(false);
-
-        fetchTeachers();
-
-        setFormData({
-
-          name: '',
-
-          email: '',
-
-          password: '',
-
-          phone: '',
-
-          employeeId: '',
-
-          subjects: '',
-
-          qualification: '',
-
-          experience: 0,
-
-          salary: 0,
-
-          dateOfJoining:
-            new Date()
-              .toISOString()
-              .split('T')[0],
-
-        });
-
-      } catch (error) {
-
-        toast.error(
-
-          error.response?.data
-            ?.message ||
-
-            'Failed to add teacher'
-
-        );
 
       }
     };
@@ -218,7 +115,7 @@ const Teachers = () => {
     <Layout>
 
       <Navbar
-        title="Teachers Management"
+        title="Teachers"
         subtitle={`Total: ${teachers.length} teachers`}
       />
 
@@ -230,7 +127,7 @@ const Teachers = () => {
 
           <input
             type="text"
-            placeholder="🔍 Search teachers..."
+            placeholder="Search teachers..."
             value={search}
             onChange={(e) =>
               setSearch(
@@ -247,7 +144,7 @@ const Teachers = () => {
             className="btn-primary flex items-center gap-2"
           >
 
-            ➕ Add Teacher
+            <UiPlus className="erp-icon" aria-hidden="true"/> Add Teacher
 
           </button>
 
@@ -272,7 +169,7 @@ const Teachers = () => {
 
           <p className="text-5xl mb-4">
 
-            👨‍🏫
+            <UiUser className="erp-icon" aria-hidden="true"/>
 
           </p>
 
@@ -300,7 +197,7 @@ const Teachers = () => {
 
                 <div className="flex items-center gap-3 mb-4">
 
-                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white text-xl font-bold">
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-br erp-avatar flex items-center justify-center text-white text-xl font-bold">
 
                     {teacher.user?.name?.charAt(
                       0
@@ -387,7 +284,7 @@ const Teachers = () => {
 
                 <div className="mt-4 pt-4 border-t flex gap-2 flex-wrap">
 
-                  <button className="flex-1 btn-secondary text-sm">
+                  <button onClick={() => setDetails(teacher)} className="flex-1 btn-secondary text-sm">
 
                     View
 
@@ -427,13 +324,13 @@ const Teachers = () => {
                     className="text-blue-600 hover:bg-blue-50 px-2 py-1 rounded-lg text-xs font-medium"
                   >
 
-                    🪪 ID
+                    <UiCreditCard className="erp-icon" aria-hidden="true"/> ID
 
                   </button>
 
                   {/* Delete */}
 
-                  <button
+                  <button aria-label="Delete"
                     onClick={() =>
                       handleDelete(
                         teacher._id
@@ -442,7 +339,7 @@ const Teachers = () => {
                     className="text-red-600 hover:bg-red-50 px-3 rounded-lg text-sm"
                   >
 
-                    🗑️
+                    <UiTrash2 className="erp-icon" aria-hidden="true"/>
 
                   </button>
 
@@ -458,82 +355,25 @@ const Teachers = () => {
 
       {/* Add Teacher Modal */}
 
-      {showModal && (
+      {details && <div className="fixed inset-0 flex items-center justify-center p-4">
+        <section role="dialog" aria-modal="true" aria-label="Teacher details" className="card w-full max-w-md">
+          <h2 className="text-xl font-semibold">{details.user?.name}</h2>
+          <dl className="my-4">
+            {Object.entries({
+              'Employee ID':details.employeeId, Email:details.user?.email,
+              Phone:details.user?.phone, Subjects:details.subjects?.join(', '),
+              Qualification:details.qualification, 'Experience (years)':details.experience,
+            }).map(([label,value])=><div className="erp-row" key={label}>
+              <dt className="w-32 shrink-0 text-gray-500">{label}</dt><dd>{value ?? '—'}</dd>
+            </div>)}
+          </dl>
+          <button autoFocus className="btn-secondary" onClick={()=>setDetails(null)}
+            onKeyDown={event=>{if(event.key==='Escape')setDetails(null);}}>Close</button>
+        </section>
+      </div>}
 
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-
-          <div className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-
-            <div className="flex justify-between items-center mb-6">
-
-              <h3 className="text-lg font-semibold">
-
-                Add New Teacher
-
-              </h3>
-
-              <button
-                onClick={() =>
-                  setShowModal(false)
-                }
-                className="text-2xl text-gray-500"
-              >
-
-                ×
-
-              </button>
-
-            </div>
-
-            <form
-              onSubmit={
-                handleSubmit
-              }
-              className="grid grid-cols-2 gap-4"
-            >
-
-              {/* Form Fields */}
-
-              <div>
-
-                <label className="block text-sm font-medium mb-1">
-
-                  Full Name *
-
-                </label>
-
-                <input
-                  type="text"
-                  value={
-                    formData.name
-                  }
-                  onChange={(e) =>
-                    setFormData({
-
-                      ...formData,
-
-                      name:
-                        e.target
-                          .value,
-
-                    })
-                  }
-                  className="input-field"
-                  required
-                />
-
-              </div>
-
-            </form>
-
-          </div>
-
-        </div>
-
-      )}
-
+      {showModal && <AccountDialog kind="Teacher" records={teachers} close={()=>setShowModal(false)} refresh={fetchTeachers}/>}
     </Layout>
-
   );
 };
 

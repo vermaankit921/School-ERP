@@ -1,3 +1,4 @@
+import { BarChart3 as UiBarChart3, BookOpen as UiBookOpen, CheckCircle as UiCheckCircle, ClipboardList as UiClipboardList, Download as UiDownload, Eye as UiEye, FileText as UiFileText, Folder as UiFolder, Link2 as UiLink2, Plus as UiPlus, Save as UiSave, School as UiSchool, Trash2 as UiTrash2, User as UiUser, Video as UiVideo } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -133,8 +134,8 @@ const handleView = (material) => {
 };
 
   const typeIcons = {
-    notes: '📝', pdf: '📄', video: '🎬', presentation: '📊',
-    worksheet: '📋', syllabus: '📚', other: '📁',
+    notes: <UiFileText className="erp-icon" aria-hidden="true"/>, pdf: <UiFileText className="erp-icon" aria-hidden="true"/>, video: <UiVideo className="erp-icon" aria-hidden="true"/>, presentation: <UiBarChart3 className="erp-icon" aria-hidden="true"/>,
+    worksheet: <UiClipboardList className="erp-icon" aria-hidden="true"/>, syllabus: <UiBookOpen className="erp-icon" aria-hidden="true"/>, other: <UiFolder className="erp-icon" aria-hidden="true"/>,
   };
 
   const typeColors = {
@@ -165,7 +166,7 @@ const handleView = (material) => {
         <div className="flex gap-3 flex-wrap items-end">
           <div className="flex-1 min-w-[150px]">
             <label className="block text-xs font-medium mb-1">Class</label>
-            <select value={filterClass} onChange={(e) => setFilterClass(e.target.value)}
+            <select aria-label="Class" value={filterClass} onChange={(e) => setFilterClass(e.target.value)}
               className="input-field">
               <option value="">All Classes</option>
               {classes.map(c => (
@@ -175,7 +176,7 @@ const handleView = (material) => {
           </div>
           <div className="flex-1 min-w-[150px]">
             <label className="block text-xs font-medium mb-1">Subject</label>
-            <select value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)}
+            <select aria-label="Subject" value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)}
               className="input-field">
               <option value="">All Subjects</option>
               {uniqueSubjects.map(s => (
@@ -185,16 +186,16 @@ const handleView = (material) => {
           </div>
           <div className="flex-1 min-w-[150px]">
             <label className="block text-xs font-medium mb-1">Type</label>
-            <select value={filterType} onChange={(e) => setFilterType(e.target.value)}
+            <select aria-label="Type" value={filterType} onChange={(e) => setFilterType(e.target.value)}
               className="input-field">
               <option value="">All Types</option>
               {Object.keys(typeIcons).map(t => (
-                <option key={t} value={t}>{typeIcons[t]} {t}</option>
+                <option key={t} value={t}>{t}</option>
               ))}
             </select>
           </div>
           <button onClick={() => setShowModal(true)} className="btn-primary">
-            ➕ Upload Material
+            <UiPlus className="erp-icon" aria-hidden="true"/> Upload Material
           </button>
         </div>
       </div>
@@ -203,7 +204,7 @@ const handleView = (material) => {
       {loading ? <div className="card text-center py-8">Loading...</div> :
        materials.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-6xl mb-4">📚</p>
+          <p className="text-6xl mb-4"><UiBookOpen className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500">No materials uploaded yet</p>
         </div>
       ) : (
@@ -228,11 +229,11 @@ const handleView = (material) => {
               )}
 
               <div className="mt-3 space-y-1 text-xs text-gray-500">
-                {material.chapter && <p>📖 Chapter: {material.chapter}</p>}
-                <p>🏫 Class: {material.class?.name}-{material.class?.section}</p>
-                <p>👤 By: {material.uploadedBy?.name}</p>
-                {material.fileSize && <p>💾 Size: {formatFileSize(material.fileSize)}</p>}
-                <p>📥 Downloads: {material.downloads || 0}</p>
+                {material.chapter && <p><UiBookOpen className="erp-icon" aria-hidden="true"/> Chapter: {material.chapter}</p>}
+                <p><UiSchool className="erp-icon" aria-hidden="true"/> Class: {material.class?.name}-{material.class?.section}</p>
+                <p><UiUser className="erp-icon" aria-hidden="true"/> By: {material.uploadedBy?.name}</p>
+                {material.fileSize && <p><UiSave className="erp-icon" aria-hidden="true"/> Size: {formatFileSize(material.fileSize)}</p>}
+                <p><UiDownload className="erp-icon" aria-hidden="true"/> Downloads: {material.downloads || 0}</p>
               </div>
 
               <div className="flex gap-2 mt-4 flex-wrap">
@@ -240,29 +241,29 @@ const handleView = (material) => {
                   <>
                     <button onClick={() => handleView(material)}
                       className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg text-sm">
-                      👁️ View
+                      <UiEye className="erp-icon" aria-hidden="true"/> View
                     </button>
                     <button onClick={() => handleDownload(material)}
                       className="flex-1 btn-primary text-sm">
-                      📥 Download
+                      <UiDownload className="erp-icon" aria-hidden="true"/> Download
                     </button>
                   </>
                 )}
                 {material.videoUrl && (
                   <a href={material.videoUrl} target="_blank" rel="noopener noreferrer"
                     className="flex-1 bg-purple-500 hover:bg-purple-600 text-white py-2 rounded-lg text-sm text-center">
-                    🎬 Watch
+                    <UiVideo className="erp-icon" aria-hidden="true"/> Watch
                   </a>
                 )}
                 {material.externalUrl && (
                   <a href={material.externalUrl} target="_blank" rel="noopener noreferrer"
                     className="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg text-sm text-center">
-                    🔗 Open
+                    <UiLink2 className="erp-icon" aria-hidden="true"/> Open
                   </a>
                 )}
-                <button onClick={() => handleDelete(material._id)}
+                <button aria-label="Delete" onClick={() => handleDelete(material._id)}
                   className="text-red-600 hover:bg-red-50 px-3 rounded-lg text-sm">
-                  🗑️
+                  <UiTrash2 className="erp-icon" aria-hidden="true"/>
                 </button>
               </div>
             </div>
@@ -275,21 +276,21 @@ const handleView = (material) => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-slate-800 rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between mb-4">
-              <h3 className="text-lg font-bold">📚 Upload Study Material</h3>
+              <h3 className="text-lg font-bold"><UiBookOpen className="erp-icon" aria-hidden="true"/> Upload Study Material</h3>
               <button onClick={() => setShowModal(false)} className="text-2xl">×</button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-1">Title *</label>
-                <input type="text" value={formData.title}
+                <input aria-label="Title" type="text" value={formData.title}
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
                   className="input-field" required />
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-1">Description</label>
-                <textarea value={formData.description}
+                <textarea aria-label="Description" value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
                   className="input-field" rows={2} />
               </div>
@@ -297,7 +298,7 @@ const handleView = (material) => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1">Class *</label>
-                  <select value={formData.class}
+                  <select aria-label="Class" value={formData.class}
                     onChange={(e) => setFormData({...formData, class: e.target.value})}
                     className="input-field" required>
                     <option value="">Select Class</option>
@@ -308,35 +309,35 @@ const handleView = (material) => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Subject *</label>
-                  <input type="text" value={formData.subject}
+                  <input aria-label="Subject" type="text" value={formData.subject}
                     onChange={(e) => setFormData({...formData, subject: e.target.value})}
                     className="input-field" placeholder="Mathematics" required />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Chapter</label>
-                  <input type="text" value={formData.chapter}
+                  <input aria-label="Chapter" type="text" value={formData.chapter}
                     onChange={(e) => setFormData({...formData, chapter: e.target.value})}
                     className="input-field" placeholder="Chapter 1" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Topic</label>
-                  <input type="text" value={formData.topic}
+                  <input aria-label="Topic" type="text" value={formData.topic}
                     onChange={(e) => setFormData({...formData, topic: e.target.value})}
                     className="input-field" placeholder="Algebra" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Type *</label>
-                  <select value={formData.type}
+                  <select aria-label="Type" value={formData.type}
                     onChange={(e) => setFormData({...formData, type: e.target.value})}
                     className="input-field" required>
                     {Object.keys(typeIcons).map(t => (
-                      <option key={t} value={t}>{typeIcons[t]} {t}</option>
+                      <option key={t} value={t}>{t}</option>
                     ))}
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Tags (comma-separated)</label>
-                  <input type="text" value={formData.tags}
+                  <input aria-label="Tags (comma-separated)" type="text" value={formData.tags}
                     onChange={(e) => setFormData({...formData, tags: e.target.value})}
                     className="input-field" placeholder="exam, important" />
                 </div>
@@ -346,20 +347,20 @@ const handleView = (material) => {
                 <p className="text-sm font-medium mb-2">Choose Upload Method:</p>
                 
                 <div>
-                  <label className="block text-sm mb-1">📁 Upload File (PDF, Doc, Image, Video - max 50MB)</label>
-                  <input type="file" onChange={(e) => setFile(e.target.files[0])}
+                  <label className="block text-sm mb-1"><UiFolder className="erp-icon" aria-hidden="true"/> Upload File (PDF, Doc, Image, Video - max 50MB)</label>
+                  <input aria-label="📁 Upload File (PDF, Doc, Image, Video - max 50MB)" type="file" onChange={(e) => setFile(e.target.files[0])}
                     className="input-field" 
                     accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.mp4,.mov" />
                   {file && (
-                    <p className="text-xs text-green-600 mt-1">✅ {file.name} ({formatFileSize(file.size)})</p>
+                    <p className="text-xs text-green-600 mt-1"><UiCheckCircle className="erp-icon" aria-hidden="true"/> {file.name} ({formatFileSize(file.size)})</p>
                   )}
                 </div>
 
                 <div className="my-2 text-center text-gray-400 text-sm">OR</div>
 
                 <div>
-                  <label className="block text-sm mb-1">🎬 Video URL (YouTube, Vimeo, etc.)</label>
-                  <input type="url" value={formData.videoUrl}
+                  <label className="block text-sm mb-1"><UiVideo className="erp-icon" aria-hidden="true"/> Video URL (YouTube, Vimeo, etc.)</label>
+                  <input aria-label="🎬 Video URL (YouTube, Vimeo, etc.)" type="url" value={formData.videoUrl}
                     onChange={(e) => setFormData({...formData, videoUrl: e.target.value})}
                     className="input-field" placeholder="https://youtube.com/watch?v=..." />
                 </div>
@@ -367,8 +368,8 @@ const handleView = (material) => {
                 <div className="my-2 text-center text-gray-400 text-sm">OR</div>
 
                 <div>
-                  <label className="block text-sm mb-1">🔗 External URL (Google Drive, etc.)</label>
-                  <input type="url" value={formData.externalUrl}
+                  <label className="block text-sm mb-1"><UiLink2 className="erp-icon" aria-hidden="true"/> External URL (Google Drive, etc.)</label>
+                  <input aria-label="🔗 External URL (Google Drive, etc.)" type="url" value={formData.externalUrl}
                     onChange={(e) => setFormData({...formData, externalUrl: e.target.value})}
                     className="input-field" placeholder="https://drive.google.com/..." />
                 </div>

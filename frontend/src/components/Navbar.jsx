@@ -18,6 +18,12 @@ const Navbar = ({ title, subtitle }) => {
   const onlineUsers = socketContext?.onlineUsers || [];
 
   const isAdmin = ['admin', 'superadmin'].includes(user?.role);
+  if (isAdmin) {
+    return <header className="erp-heading">
+      <h1>{title}</h1>
+      {subtitle && <p>{subtitle}</p>}
+    </header>;
+  }
 
   const BACKEND_URL = 'http://localhost:5000';
 

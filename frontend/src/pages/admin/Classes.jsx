@@ -1,3 +1,5 @@
+import { Plus as UiPlus, School as UiSchool } from 'lucide-react';
+import { academicSession } from '../../utils/academicSession';
 import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import Navbar from '../../components/Navbar';
@@ -11,7 +13,7 @@ const Classes = () => {
   const [formData, setFormData] = useState({
     name: '',
     section: '',
-    academicYear: '2024-2025',
+    academicYear: academicSession(),
     maxStudents: 40,
     room: '',
   });
@@ -41,7 +43,7 @@ const Classes = () => {
       setFormData({
         name: '',
         section: '',
-        academicYear: '2024-2025',
+        academicYear: academicSession(),
         maxStudents: 40,
         room: '',
       });
@@ -59,7 +61,7 @@ const Classes = () => {
           onClick={() => setShowModal(true)}
           className="btn-primary flex items-center gap-2"
         >
-          ➕ Add Class
+          <UiPlus className="erp-icon" aria-hidden="true"/> Add Class
         </button>
       </div>
 
@@ -67,7 +69,7 @@ const Classes = () => {
         <div className="card text-center py-8">Loading...</div>
       ) : classes.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-5xl mb-4">🏫</p>
+          <p className="text-5xl mb-4"><UiSchool className="erp-icon" aria-hidden="true"/></p>
           <p className="text-gray-500 text-lg">No classes yet</p>
           <p className="text-gray-400 text-sm mt-2">Click "Add Class" to create your first class</p>
         </div>
@@ -77,7 +79,7 @@ const Classes = () => {
             <div key={cls._id} className="card hover:shadow-md transition-shadow">
               <div className="flex items-start justify-between mb-3">
                 <div className="p-3 bg-blue-50 rounded-lg">
-                  <span className="text-2xl">🏫</span>
+                  <span className="text-2xl"><UiSchool className="erp-icon" aria-hidden="true"/></span>
                 </div>
                 <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
                   Active
@@ -117,7 +119,7 @@ const Classes = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Class Name *
                 </label>
-                <input
+                <input aria-label="Class Name"
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -131,7 +133,7 @@ const Classes = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Section *
                 </label>
-                <input
+                <input aria-label="Section"
                   type="text"
                   value={formData.section}
                   onChange={(e) => setFormData({ ...formData, section: e.target.value })}
@@ -145,7 +147,7 @@ const Classes = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Academic Year *
                 </label>
-                <input
+                <input aria-label="Academic Year"
                   type="text"
                   value={formData.academicYear}
                   onChange={(e) => setFormData({ ...formData, academicYear: e.target.value })}
@@ -158,7 +160,7 @@ const Classes = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Max Students
                 </label>
-                <input
+                <input aria-label="Max Students"
                   type="number"
                   value={formData.maxStudents}
                   onChange={(e) => setFormData({ ...formData, maxStudents: e.target.value })}
@@ -170,7 +172,7 @@ const Classes = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Room Number
                 </label>
-                <input
+                <input aria-label="Room Number"
                   type="text"
                   value={formData.room}
                   onChange={(e) => setFormData({ ...formData, room: e.target.value })}

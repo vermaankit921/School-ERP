@@ -75,12 +75,13 @@ const GlobalSearch = () => {
   return (
     <>
       <button 
+        aria-label="Search school records"
         onClick={() => { setIsOpen(true); setTimeout(() => inputRef.current?.focus(), 100); }}
         className="flex items-center gap-2 px-3 py-1.5 bg-zinc-100 dark:bg-white/[0.03] hover:bg-zinc-200 dark:hover:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.08] rounded-lg text-sm text-zinc-600 dark:text-zinc-400 transition-colors"
       >
         <Search className="w-3.5 h-3.5" />
         <span className="hidden md:inline">Search...</span>
-        <kbd className="hidden md:inline ml-1 text-[10px] bg-white dark:bg-white/[0.04] px-1.5 py-0.5 rounded border border-zinc-300 dark:border-white/[0.08] font-mono text-zinc-500">⌘K</kbd>
+        <kbd className="hidden md:inline ml-1 text-[10px] bg-white dark:bg-white/[0.04] px-1.5 py-0.5 rounded border border-zinc-300 dark:border-white/[0.08] font-mono text-zinc-500">{/Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
       </button>
 
       {isOpen && (
@@ -105,6 +106,7 @@ const GlobalSearch = () => {
                   autoFocus 
                 />
                 <button 
+                  aria-label="Close search"
                   onClick={() => setIsOpen(false)}
                   className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-zinc-100 dark:hover:bg-white/[0.05] rounded text-zinc-500"
                 >
