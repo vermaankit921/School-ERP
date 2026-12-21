@@ -1,0 +1,85 @@
+.school-login.admissions main {
+  align-items:start;
+  justify-content:space-between;
+  margin-block:clamp(12px,4vh,48px) auto;
+  gap:5%;
+}
+.adm-intro {width:34%;position:sticky;top:40px;padding-top:22px}
+.adm-intro h1,.adm-card h2 {
+  font-family:'Plus Jakarta Sans',Inter,sans-serif;
+  letter-spacing:-.045em;
+  font-weight:650;
+  line-height:1.16;
+}
+.adm-intro h1 {font-size:clamp(36px,3.65vw,48px);text-wrap:balance}
+.adm-intro p {font-size:16px;line-height:1.6;margin-top:16px;max-width:32ch}
+.adm-intro a {width:fit-content;margin-top:28px}
+.adm-intro ol {margin-top:32px}
+.adm-intro li {position:relative;padding-bottom:24px}
+.adm-intro li:last-child {padding-bottom:0}
+.adm-intro li:not(:last-child)::after {
+  content:'';position:absolute;top:34px;left:15px;width:1px;height:20px;background:var(--edge);
+}
+.adm-intro li button {gap:14px;font-weight:550}
+.adm-intro li button:disabled {cursor:default}
+.adm-intro li span {
+  width:32px;height:32px;display:grid;place-items:center;background:var(--card);
+  border:1px solid var(--edge);border-radius:50%;font-size:13px;
+}
+.adm-intro li[aria-current] span {background:var(--ink);color:var(--field);border-color:var(--ink)}
+.adm-intro li[aria-current] ~ li {color:var(--sub)}
+.adm-card {
+  width:61%;min-width:0;border:1px solid var(--edge);background:var(--card);border-radius:20px;
+  padding:clamp(24px,3vw,40px);box-shadow:0 12px 35px #0000000a;
+}
+.adm-title,.adm-actions,.adm-card dl div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.adm-title small {color:var(--sub);white-space:nowrap;font-size:13px}
+.adm-card h2 {font-size:28px;outline:none}
+.adm-card h2:focus-visible {outline:none}
+.adm-card p {margin-top:9px}
+.adm-card fieldset {min-width:0;margin-top:25px}
+.adm-card legend,.adm-card h3 {font-size:16px;font-weight:650;letter-spacing:-.02em}
+.adm-card legend {margin-bottom:14px}
+.adm-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.adm-grid>div {min-width:0}
+.adm-wide {grid-column:1/-1}
+.adm-card label {display:block;margin-bottom:7px;font-weight:550}
+.adm-card :is(input,select) {
+  width:100%;min-width:0;height:45px;padding:0 12px;border-radius:10px;background:var(--field);
+  color:var(--ink);border:1px solid var(--edge);font-size:15px;
+}
+.adm-card :is(input,select):focus {border-color:var(--sub);outline:2px solid var(--accent);outline-offset:1px}
+.adm-card :is(input,select):user-invalid {border-color:#bf5454}
+.adm-actions,.adm-review {border-top:1px solid var(--edge);margin-top:26px;padding-top:22px}
+.adm-actions .sl-submit {margin-left:auto;width:auto;padding:0 24px;height:46px}
+.adm-card a.sl-submit {margin-top:24px;color:var(--field)}
+.adm-card button:disabled {opacity:.65;cursor:wait}
+.adm-card dl div {align-items:start;margin-top:11px}
+.adm-card dt {color:var(--sub)}
+.adm-card dd {max-width:58%;overflow-wrap:anywhere;text-align:right;font-weight:550}
+.adm-card p[role=alert] {border-left:3px solid #c25b52;padding:10px 14px;margin-top:18px;background:var(--field);color:var(--ink)}
+.adm-number {font-size:20px;letter-spacing:.03em;overflow-wrap:anywhere}
+.adm-card>svg {margin-bottom:18px}
+@media(max-width:850px) {
+  .school-login.admissions main {display:block;width:min(92%,640px);margin-top:0}
+  .adm-intro,.adm-card {width:100%;position:static}
+  .adm-intro {padding:0 0 20px;display:flex;flex-direction:column}
+  .adm-intro h1 {font-size:31px}
+  .adm-intro p {font-size:14px;max-width:none;margin-top:8px}
+  .adm-intro a {margin-top:10px;font-size:13px}
+  .adm-intro ol {order:1;display:flex;justify-content:space-between;margin-top:18px}
+  .adm-intro li {padding:0;flex:1}
+  .adm-intro li button {width:100%;flex-direction:column;gap:6px;font-size:12px}
+  .adm-intro li:not(:last-child)::after {top:16px;left:calc(50% + 21px);width:calc(100% - 42px);height:1px}
+}
+@media(max-width:560px) {
+  .adm-grid {grid-template-columns:minmax(0,1fr);gap:15px}
+  .adm-card {padding:22px 17px}
+  .adm-card h2 {font-size:22px}
+  .adm-title small {font-size:12px}
+  .adm-card :is(input,select) {font-size:16px}
+  .adm-actions .sl-submit {padding:0 14px;font-size:14px}
+  .adm-actions .sl-submit:only-child {width:100%}
+  .adm-card dl div {flex-direction:column;gap:2px}
+  .adm-card dd {text-align:left;max-width:100%}
+}
